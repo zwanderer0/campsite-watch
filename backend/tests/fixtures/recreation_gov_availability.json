@@ -1,0 +1,24 @@
+{
+  "campsites": {
+    "103322": {
+      "site": "03",
+      "loop": "BICENTENNIAL",
+      "campsite_type": "TENT ONLY NONELECTRIC",
+      "availabilities": {
+        "2026-08-04T00:00:00Z": "Available",
+        "2026-08-05T00:00:00Z": "Reserved"
+      },
+      "quantities": {}
+    },
+    "4241": {
+      "site": "Day Use",
+      "loop": "Day Use Area",
+      "campsite_type": "PICNIC",
+      "availabilities": {
+        "2026-08-04T00:00:00Z": "Available",
+        "2026-08-05T00:00:00Z": "Available"
+      },
+      "quantities": {}
+    }
+  }
+}

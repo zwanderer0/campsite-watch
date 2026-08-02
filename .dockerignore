@@ -1,0 +1,14 @@
+.venv
+__pycache__
+*.pyc
+.pytest_cache
+.git
+frontend/node_modules
+frontend/src
+data/*.db
+data/alerts.jsonl
+data/browser_sessions
+*.log
+.DS_Store
+.env
+# keep .env.example out of image secrets; compose uses host .env

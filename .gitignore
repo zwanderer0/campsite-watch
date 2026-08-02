@@ -1,0 +1,29 @@
+# Secrets and private operational notes — never commit
+.env
+CREDENTIALS.md
+OPERATIONS.md
+DEPLOYMENT_VERIFICATION.md
+NEXT_AGENT_RUNBOOK.md
+
+# Runtime state: database, browser sessions, logs, backups
+data/
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.jsonl
+*.jsonl.*
+*.log
+
+# Build and dependency output
+.venv/
+node_modules/
+frontend/node_modules/
+frontend/dist/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.DS_Store
+._*

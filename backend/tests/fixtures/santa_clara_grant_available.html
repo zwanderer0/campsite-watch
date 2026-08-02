@@ -1,0 +1,3323 @@
+
+
+ <!DOCTYPE HTML >
+
+<html lang="en">
+
+<head>
+
+
+
+  <title>Santa Clara County Parks Admin Office</title>
+    <link rel='shortcut icon' href='/favicon.ico' type='image/x-icon' />
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+		<meta http-equiv="x-ua-compatible" content="ie=edge">
+		<meta charset="utf-8">
+		<meta http-equiv="pragma" content="no-cache">
+		<meta http-equiv="expires" content="-1">
+        
+		
+		<link href="/assets/styles/jquery-ui.css" type="text/css" rel="stylesheet">
+		<link href="/assets/styles/jquery-ui.structure.css" type="text/css" rel="stylesheet">
+		<link href="/assets/styles/jquery-ui.theme.css" type="text/css" rel="stylesheet">
+		<link href="/assets/styles/jquery.timepicker.css" type="text/css" rel="stylesheet">
+
+		<link href="/assets/styles/jquery.mobile-1.4.5.css" rel="stylesheet">
+
+		<link rel="stylesheet" type="text/css" href="/intranet/styles/map-builder.css">
+		<link rel="stylesheet" href="/assets/styles/daterangepicker.css"/>
+		<link href="/assets/styles/jquery.ui.datepicker.mobile.css" rel="stylesheet">
+		<link rel="stylesheet" href="/assets/styles/slider.style.css"> 
+		<link rel="stylesheet" href="/assets/styles/style_beta.css" type="text/css">
+                                                                                   
+		<link href="/assets/styles/grid.css" type="text/css" rel="stylesheet">
+		<link href="/cart/cart.css" type="text/css" rel="stylesheet">
+		<script src="https://kit.fontawesome.com/a54bc9e5b3.js" crossorigin="anonymous"></script>
+		<script language="javascript" src="/assets/jscripts/jquery-3.6.0.min.js"></script>
+		<script language="javascript" src="/assets/jscripts/jquery-ui.min.js"></script>
+		<script language="javascript" src="/assets/jscripts/timepicker.js"></script>
+		<script language="javascript" src="/assets/jscripts/isDate.js"></script>
+		<script language="javascript" src="/assets/jscripts/datediff.js"></script>
+		<script language="javascript" src="/assets/jscripts/dateadd.js"></script>
+		<script language="javascript" src="/assets/jscripts/jquery.validate.js"></script>
+		<script language="javascript" src="/assets/jscripts/additional-methods.js"></script>
+		
+		
+		<script language="javascript" src="/assets/jscripts/functions.js"></script>
+		<script language="javascript" src="/assets/jscripts/map.js?ver=3214"></script>
+		<script language="javascript" src="/assets/jscripts/jquery.cslider.js"></script>
+		<script language="javascript" src="/assets/jscripts/modernizr.custom.28468.js"></script>
+		<script language="javascript" src="/assets/jscripts/canvas_loader.js"></script>
+		<script language="javascript" src="/assets/jscripts/enquire.min.js"></script> 
+		<script language="javascript" src="/rare/jscripts/pub_site_functions.js"></script>
+                                                                                                                   
+		<script language="javascript" src="/assets/jscripts/shoppingcart.js"></script>
+		<script language="javascript" src="/assets/jscripts/shoppingcart_final.js?v1"></script>
+
+    <link href="/rare/styles/pub_custom.css" rel="stylesheet">   
+		<link href="/rare/styles/MBL_mediaQueries.css" type="text/css" rel="stylesheet">                                                                                        
+		<link rel="stylesheet" href="/assets/styles/jquery.modal.css">
+		<script language="javascript" src="/assets/jscripts/jquery.modal.min.js" language="JavaScript"></script>
+		<script src="https://www.google.com/recaptcha/api.js"></script>
+		<script>
+
+
+	   
+		enquire.register("screen and (max-width : 40em)", {
+
+		    match : function() {},
+		    // If supplied, triggered when the media query transitions from a matched state to an unmatched state*.
+		    unmatch : function() {},
+
+		    // If supplied, triggered once, when the handler is registered.
+		    setup : function() {
+			   $("#JS").load("/assets/jscripts/pub_mbl_header.js");
+		    },
+		    deferSetup : true,
+
+		    // If supplied, triggered when handler is unregistered. Place cleanup code here
+		    destroy : function() {}
+
+		});
+
+
+
+	 $(document).ready(function() {
+		   //	$( document ).tooltip();
+
+			// A trick to get tooltips to process html markup included in the title tag
+		   	$("[title]").each(function(){
+			    $(this).tooltip({ content: $(this).attr("title")});
+			});
+				
+			$( ".back_link" ).click(function() {
+			 	history.back();
+			});
+
+		   $('#donation_amount').keyup(function(){
+		   		if(parseFloat($(this).val()) > 0) {
+				     $('#btn_donate_now').attr("disabled",false)
+				} else {
+				     $('#btn_donate_now').attr("disabled",true)
+				}
+		   })
+
+		   /* top bar icon actions */
+				$("#startpage").click(function(){
+					document.location.href="/index_c5.asp?actiontype=showWelcome";
+				})
+				$("#myaccount").click(function(){
+					document.location.href="/reservations/myAccount.asp";
+				})
+			   	$("#viewcart").click(function(){
+					document.location.href="/reservations/viewCart.asp";
+				})
+				$("#logoutBtn").click(function(){
+					document.location.href="/reservations/abandon_session.asp";
+				})
+				$(".logout").click(function(){
+					document.location.href="/reservations/abandon_session.asp";
+				})
+
+				/* top bar tab actions */
+				$("#camping").click(function(){
+					document.forms[0].action="/index_c5.asp";
+					document.forms[0].actiontype.value="camping"
+					document.forms[0].submit();
+				})
+				$("#day_use").click(function(){
+					document.forms[0].action="/index_c5.asp";
+					document.forms[0].actiontype.value="day_use"
+					document.forms[0].submit();
+				})
+				$("#facilities").click(function(){
+					document.forms[0].action="/index_c5.asp";
+					document.forms[0].actiontype.value="facilities"
+					document.forms[0].submit();
+				})
+				$("#classes").click(function(){
+					document.forms[0].action="/registrations/programs.asp";
+					document.forms[0].actiontype.value="classes"
+					document.forms[0].submit();
+				})
+				$("#park_passes").click(function(){
+				  //	alert("In production!");
+					document.forms[0].action="https://gooutsideandplay.org/reservations/pass_sales.asp";
+					document.forms[0].actiontype.value="park_passes"
+					document.forms[0].submit();
+
+				})
+				$("#add_park_pass").click(function(){
+				  // alert("In production!");
+					document.forms[0].action="https://gooutsideandplay.org/reservations/pass_sales.asp";
+					document.forms[0].actiontype.value="add_park_pass"
+					document.forms[0].submit();
+
+				})
+				$("#parks_store").click(function(){
+					document.forms[0].action="/reservations/products.asp";
+					document.forms[0].actiontype.value=""
+					document.forms[0].submit();
+				})
+
+
+
+
+
+				$('#loading_screen').hide();
+				$('.loading_txt').hide();
+				$('#loading_flower_center').hide();
+				if(cl){cl.hide()};
+
+
+
+			$( ".remove_item" ).click(function(e) {
+				 e.preventDefault();
+				 var d = $(this).data('idno');
+				 document.location.href="/reservations/delete_PUB_cart_item.asp?item_idno=" + d;
+
+			});
+
+			$( ".change_item" ).click(function(e) {
+				 e.preventDefault();
+				 var d = $(this).data('idno');
+				 alert(d);
+			});
+			
+		  //	$('html,body').animate({ scrollTop: $( "#livePageTop" ).offset().top }, 1200);
+	  });
+
+
+	  function show_loading(){
+			$('#loading_screen').show();
+		}
+
+
+
+
+	  function unload_screen(){
+	  	 $('#loading_screen').show();
+		 $('.loading_txt').hide();    // We never show this - too 1996!
+		 $('#loading_flower_center').show();
+		 cl.show();
+	  }
+
+</script>
+
+
+ <style type="text/css">
+ 	.google-map {
+		width:100%;		/*750px; */
+		height:550px;
+		margin-bottom:8px;
+		border:1px solid #01607E;
+		z-index:99999;
+
+	}
+	.google-map-halved{
+		height:275px;
+	}
+	.google-map-margin{
+		margin-top:0px;
+	}
+	
+	.error{
+		background-color:#FFFFFF;
+		padding:6px;
+	}
+	
+	label{
+		font-size:14px;
+	}
+	
+	
+	.map_view_on{
+			position:absolute;
+			top:-30px;
+			left:24px;
+			z-index:999999;
+			cursor:pointer;
+			background-color:#FFFFFF;
+			border:1px solid #01607E;
+			border-bottom:5px solid #FFFFFF;
+			border-radius:5px 5px 0px 0px;
+			font-size:20px;
+			display:inline-block;
+			padding:12px;
+			margin-left:8px;
+			margin-right:12px;
+	}
+	
+	.grid_view_on{
+			position:absolute;
+			top:-30px;
+			left:200px;
+			z-index:999999;
+			cursor:pointer;
+			background-color:#FFFFFF;
+			border:1px solid #01607E;
+			border-bottom:5px solid #FFFFFF;
+			border-radius:5px 5px 0px 0px;
+			font-size:20px;
+			display:inline-block;
+			padding:12px;
+			margin-left:8px;
+			margin-right:12px;
+	}
+	
+	.grid_view_off{
+			position:absolute;
+			top:-30px;
+			left:200px;
+			z-index:999999;
+			cursor:pointer;
+			background-color:#FFFFFF;
+			border:1px solid #01607E;
+			border-radius:5px;
+			font-size:20px;
+			display:inline-block;
+			padding:8px;
+	}
+	
+	
+	.map_view_off{
+			position:absolute;
+			top:-30px;
+			left:24px;
+			z-index:999999;
+			cursor:pointer;
+			background-color:#FFFFFF;
+			border:1px solid #01607E;
+			border-radius:5px;
+			font-size:20px;
+			display:inline-block;
+			padding:8px;
+	}
+	
+	.disabled{color:red !important}
+
+	.depart_only{color:purple !important;}
+	
+	.error-top{
+		display:block;
+		text-align:center;
+		width:250px;
+		padding:8px;
+	}
+	
+	
+ </style>
+
+<script type="text/javascript">
+   	
+	var map = [];
+	var lat = 37.243259;
+	var lng = -121.965065;
+	var zoom = 11;
+
+	var arryMarkers = [];
+	var arrMapIcons = [];
+	var map_icons = [];
+	var jsonPlaces = [];
+	var jsonPadicons = [];
+	var padicons = [];
+	var mapIcons = [];
+	var mapLabels = [];
+	var mapPolygon = [];
+	var mapLinestring = [];
+
+	var host_site_idno = 159682;
+	var parent_idno = 6;
+	var reserve_type = 'camping';
+	var showSites;
+	var isMblSearchPost = false;
+	var requeststatus;
+	var jsonSiteType = [];
+	var jsonShoppingCart = [];
+	var place;
+	var soonestDateOnly;
+	var actiontype = 'search';
+  var showStaticMap = (actiontype == 'staticMap' || parent_idno == 0) ;
+	     
+	function getDayName(locale,dateStr)
+	{
+	    var date = new Date(dateStr);
+	    return date.toLocaleDateString(locale, { weekday: 'short' });        
+	}
+	
+	function getMonthAbbrName(locale,dateStr)
+	{
+	    var date = new Date(dateStr);
+	    return date.toLocaleDateString(locale, { month: 'short' });        
+	}
+	function initialize_map(){
+			map = initialGoogleMap(lat, lng, zoom);
+           
+			var zoom = SetGoogleMapsZoom(place, 11);
+			arryMarkers = SetCountyWideMarkers(map, jsonPlaces, false, 'camping', 'true');
+			var latlng = SetGoogleMapsLatLng(place, parent_idno, 37.243259, -121.965065);
+			map.setZoom(zoom);
+			map.panTo(latlng);
+			map.setCenter(latlng);
+
+		//------------------------------------------
+
+			$.post( "/reservation/getresults.asp", {parent_idno:"6",selected_idno:"6",arrive_date:"08/08/2026",depart_date:"08/09/2026",cust_type_idno:"0",isBuilder:"1",typeUrl:"camping",showsites:"Y"},null,'json')
+				.done(function( result) {
+				mapIcons =  result.icon;
+				mapLabels =  result.label;
+				mapPolygon = result.polygon;
+				mapLinestring = result.linestring.features;
+				jsonPadicons = result.jsonPadicons;
+				
+				if(jsonPadicons.length > 0){
+					RemoveCountyWideMarkers(arryMarkers);
+					arrMapIcons = InitializeAndMapIcons(map, mapIcons, map_icons)
+					InitializeAndLoadLabel(map, mapLabels, false);
+					InitializeAndLoadPolygon(map, mapPolygon, false);
+					InitializeAndLoadLineString(map, mapLinestring, false);
+					SetAllTabCoorValues(map.center.lat(), map.center.lng(), zoom);
+				}
+
+				// --------------------------------------
+				$.each(jsonPadicons, function(i, data) {  
+				
+					var isSiteInCart = SiteInCart(jsonShoppingCart,data.idno,8/8/2026,8/9/2026);
+
+					if(isSiteInCart)
+						data.site_in_cart = "Y"
+
+					var padicon = build_site_pad(map, data, zoom, host_site_idno, false, false);
+					update_site_pad_listeners(data, padicon, false);
+					padicons.push(padicon);
+
+					// --------------------------------------
+					if(isSiteInCart){
+						var inCartMapIcons = build_map_icon(map,0,18, {lat: Number(data.gps_lat), lng: Number(data.gps_long)}, map.getZoom(), map_icons,false);
+						arrMapIcons.push(inCartMapIcons)
+					}
+					// --------------------------------------
+				});
+				// --------------------------------------
+
+				google.maps.event.addListener(map, 'zoom_changed', function() {
+					var zoom = map.getZoom();
+					ZoomChangedUpdateSitePads(zoom, padicons);
+					ZoomChangedUpdateMapIcons(zoom, arrMapIcons);
+				});
+			})    
+		};
+	
+
+
+	$( document ).ready(function() {
+		
+		    enquire.register("screen and (max-width : 640px)", {
+
+		    match : function() {},
+		    // If supplied, triggered when the media query transitions from a matched state to an unmatched state*.
+		    unmatch : function() {},
+
+		    // If supplied, triggered once, when the handler is registered.
+		    setup : function() {
+			   document.location.href="/mbl/camping/index.asp";
+		    },
+		    deferSetup : true,
+
+		    // If supplied, triggered when handler is unregistered. Place cleanup code here
+		    destroy : function() {}
+
+		});
+		
+		var season_closed_dates;
+				season_closed_dates			= "";
+        												// if the earliest camping date is beyond the Arrive Date then update the Arrive Date to the Earliest date.
+		var thisEarliestDate			= new Date($('#calendarFirstBookableDate').val());
+		var thisArriveDate				= new Date($('#camping_arrive_date').val());
+		var minnights							= $('#parent_idno').find(':selected').data('minnights');
+		var maxnights							= $('#parent_idno').find(':selected').data('maxnights');
+
+	   
+		if(minnights){   
+			$('#hdreslength').val(minnights);
+			$('#min_consecutive_nights').val(minnights);
+		}
+   
+
+		soonestDateOnly = $('#calendarFirstBookableDate').val(); //global
+		var furthestDateOnly = new Date($('#calendarLastBookableDate').val());		//  furthestDateOnly = $('#calendarLastBookableDate').val() //global
+		var last_arrive_date = furthestDateOnly;
+
+	  var dd = furthestDateOnly.getDate();
+		var mm = furthestDateOnly.getMonth()+1; //January is 0!
+		var yyyy = furthestDateOnly.getFullYear();
+		var shortDate = mm+'/'+dd+'/'+yyyy;
+        
+		jsonPlaces = [{"idno":3,"category":"park","name":"Coyote Lake","address":"10840 Coyote Lake Rd","city":"Gilroy","state":"CA","zip":"95020","phone":"408-842-7800","gps_lat":37,"gps_long":-122,"map_lat":37.0810845203943,"map_long":-121.530395937072,"map_zoom_level":17,"type_idno":0,"type_name":"park","type_url":"park","sites_available_tonite":-8284,"description":"Coyote Lake Harvey Bear Ranch County Park is a 6,695-acre regional recreation area, nestled in the hills east of Gilroy, CA, features a 449-acre lake for fishing and boating. Coyote Lake has a world-class population of black bass, as well as bluegill, black crappie, and Eurasian carp. Both powered and non-powered vessels can ply the waters of the lake.About Coyote Lake Harvey Bear RanchCoyote Bear provides habitats for many species of birds, reptiles, amphibians, insects and mammals. The park is home to rare western pond turtle, California tiger salamander and Bay checkerspot butterfly. Two-Hundred-Nineteen species of birds have been seen, including our National Bird the bald eagle. During your visit you can also be sure to see black-tailed deer, and turkeys. Even mountain lions have been seen by visitors in the park's hinterlands.The park provides campsites for 73 RV and tent campers. All sites have a table, grillfire pit, and food storage locker. RV sites have electricity, water hook-ups and a dump station is located nearby. Hot showers are available to all campers.Hikers, horseback riders and off-road bicyclists can explore over 33 miles of trails that wind through cool oak forests and along breezy ridgelines with wonderful views. At the Bear Ranch Trailhead in San Martin, there is a 2-mile paved loop that is popular with joggers, dog-walkers, and people just wanting to get outside to exercise and get some fresh air.Coyote Lake Harvey Bear Ranch County Park is a great place visit, close to home, yet a world away!","jsonActivity":"","soonestDateOnly":"07/29/2026","furthestDateOnly":"01/28/2027","minNights":1,"maxNights":14,"arriveDepart":"A"},{"idno":6,"category":"park","name":"Joseph Grant Park","address":"18405 Mt. Hamilton Rd.","city":"San Jose","state":"CA","zip":"95140","phone":"408-274-6121","gps_lat":37,"gps_long":-122,"map_lat":37.3320816370071,"map_long":-121.717347961759,"map_zoom_level":17,"type_idno":0,"type_name":"park","type_url":"park","sites_available_tonite":-5341,"description":"Joseph D. Grant County Park, the largest of Santa Clara County's regional park and recreation areas. This 10,882 acre park includes some of the County's finest open space resources, as well as rich environmental, cultural and recreational assets. The landscape is characteristic of the east foothills of the Santa Clara Valley with grasslands and majestic oak trees. As part of the park's tradition and history, cattle grazing currently takes place in some areas, and is monitored under a resource management plan. Enjoy your visit today, and return often to experience the many features of Joseph D. Grant County Park.","jsonActivity":"","soonestDateOnly":"07/29/2026","furthestDateOnly":"01/28/2027","minNights":1,"maxNights":14,"arriveDepart":"A"},{"idno":8,"category":"park","name":"Mt Madonna Park","address":"7850 Pole Line Rd","city":"Watsonville","state":"CA","zip":"95076","phone":"408-842-2341","gps_lat":37,"gps_long":-122,"map_lat":37.0043860801365,"map_long":-121.707895501272,"map_zoom_level":17,"type_idno":0,"type_name":"park","type_url":"park","sites_available_tonite":-13080,"description":"Mt. Madonna County Park is one of the most majestic of Santa Clara County's regional park and recreation areas. This 4,605 acre park is dominated by the redwood forest so characteristic of the Santa Cruz Mountain range. To the east, the park overlooks the Santa Clara Valley, to the west, Monterey Bay. As the slopes of Mt. Madonna descend toward the valley, the landscape changes from redwood forest to oak woodland, dense chaparral and grassy meadows. Park visitors may learn about areas where Ohlone Indians hunted and harvested, and will understand why cattle baron Henry Miller spent his summers here. Enjoy your visit today, and return often to the pristine redwood forest of Mt. Madonna County Park. Mt. Madonna Stables offers horseback trail rides, it is a wonderful way to explore the beauty of this park.","jsonActivity":"","soonestDateOnly":"07/29/2026","furthestDateOnly":"01/28/2027","minNights":1,"maxNights":14,"arriveDepart":"A"},{"idno":9,"category":"park","name":"Sanborn","address":"16055 Sanborn Rd","city":"Saratoga","state":"CA","zip":"95070","phone":"408-867-9959","gps_lat":37,"gps_long":-122,"map_lat":37.2331241205351,"map_long":-122.064032246609,"map_zoom_level":17,"type_idno":0,"type_name":"park","type_url":"park","sites_available_tonite":-5341,"description":"Sanborn County Park is this lushly wooded park of 3,453 acres, is nestled in the Santa Cruz Mountains between Saratoga and Skyline Boulevard. This mountain park of redwoods and tan bark oak, offers hiking, hike-in camping, RV camping and picnicking opportunities year-round. Enjoy your visit today and return often to experience the many features of Sanborn County Park.All hike-in campsites including the Youth Group site are closed annually from the 3rd weekend in October through the 3rd weekend in March.","jsonActivity":"","soonestDateOnly":"07/29/2026","furthestDateOnly":"01/28/2027","minNights":1,"maxNights":14,"arriveDepart":"A"},{"idno":12,"category":"park","name":"Uvas Canyon Park","address":"8515 Croy Rd.","city":"Morgan Hill","state":"CA","zip":"95023","phone":"408-842-2341","gps_lat":37,"gps_long":-122,"map_lat":37.0855430605457,"map_long":-121.795031945122,"map_zoom_level":17,"type_idno":0,"type_name":"park","type_url":"park","sites_available_tonite":-2834,"description":"This lushly wooded park of 1,147 acres, is nestled in upper Uvas Canyon on the eastern side of the Santa Cruz Mountains. This mountain park offers hiking, camping, and picnicking opportunities throughout most of the year. Enjoy your visit today and return often to experience the many features of Uvas Canyon County Park.A Parking Reservation must be made before entering Uvas Canyon.  Reservations are required seven (7) days a week including weekends and holidays. Reservations for parking can be made by selecting the day passes button.","jsonActivity":"","soonestDateOnly":"07/29/2026","furthestDateOnly":"01/28/2027","minNights":1,"maxNights":14,"arriveDepart":"A"}];
+            
+    if(parent_idno > 0){
+			 	place = GetPlaceByParentId(jsonPlaces, parent_idno);
+				soonestDateOnly 	= place.soonestDateOnly;
+				furthestDateOnly 	= place.furthestDateOnly;
+				last_arrive_date 	= new Date(place.furthestDateOnly);
+				var arriveDepart 	= place.arriveDepart;
+				
+				// The following accommodates the date range picker. Adding the max stay count to the end of the farthestdateonly
+				if (place.arriveDepart == "A"){
+						if(7 > 0){
+								furthestDateOnly = dateAdd(furthestDateOnly,"D",7)
+						} else {
+								furthestDateOnly = dateAdd(furthestDateOnly,"D",place.maxNights)
+						}
+				}
+				
+				/* At this point: -------------------------------------------------------------------------
+					1) (VB)	We received the request dates.
+					2) (VB)	If they were absent, we have chosen the session dates.
+					3) (VB)	If they were absent, we set general dates, base on today and the control panel's stay rules.
+					4) (JS)	If we have a Parent Idno, we now test the soonest and furthest date rules.
+					5) (JS)	If the arrive date is before the park rules allow, it is reset to the Park's first bookable date.
+					6) (JS)	If the depart date is after the park rules allow, it is reset to the Park's furthest bookable date.
+				*/
+				
+				$('#calendarFirstBookableDate').val(soonestDateOnly);
+				$('#calendarLastBookableDate').val(furthestDateOnly);
+				
+				/*	Arrive Date		*/
+				if (dateDiff('08/08/2026',soonestDateOnly,"d") > 0){
+						var this_new_arrive_date = new Date(soonestDateOnly);
+								$('#camping_arrive_date').val(soonestDateOnly);
+								var day = getDayName('en-US',this_new_arrive_date);
+								var month = getMonthAbbrName('en-US',this_new_arrive_date);
+								$('#camp_arrive_day').html(this_new_arrive_date.getDate());
+								$('#camp_arrive_weekday').html(day);
+								$('#camp_arrive_month').html(month);
+								
+						var this_new_depart_str		= dateAdd(this_new_arrive_date,"d",1);
+						var this_new_depart_date	= new Date(this_new_depart_str);
+
+							day = getDayName('en-US',this_new_depart_date);
+							month = getMonthAbbrName('en-US',this_new_depart_date);
+							var year = this_new_depart_date.getFullYear();
+							$('#camp_depart_day').html(this_new_depart_date.getDate());
+							$('#camp_depart_weekday').html(day);
+							$('#camp_depart_month').html(month);
+							
+							dd = this_new_depart_date.getDate();
+							mm = this_new_depart_date.getMonth()+1; //January is 0!
+							yyyy = this_new_depart_date.getFullYear();
+							shortDate = mm+'/'+dd+'/'+yyyy;
+							$('#camping_depart_date').val(shortDate);
+							
+				}		
+				
+	      /*	Depart Date		*/
+				if (dateDiff(furthestDateOnly,'08/08/2026',"d") > 0){
+						var this_new_depart_date = new Date(furthestDateOnly);
+								$('#camping_depart_date').val(furthestDateOnly);
+						var day = getDayName('en-US',this_new_depart_date);
+						var month = getMonthAbbrName('en-US',this_new_depart_date);
+								$('#camp_depart_day').html(this_new_depart_date.getDate());
+								$('#camp_depart_weekday').html(day);
+								$('#camp_depart_month').html(month);
+								
+						var this_new_arrive_str		= dateAdd(this_new_depart_date,"d",-1);
+						var this_new_arrive_date	= new Date(this_new_arrive_str);
+
+							day = getDayName('en-US',this_new_arrive_date);
+							month = getMonthAbbrName('en-US',this_new_arrive_date);
+							var year = this_new_arrive_date.getFullYear();
+							$('#camp_arrive_day').html(this_new_arrive_date.getDate());
+							$('#camp_arrive_weekday').html(day);
+							$('#camp_arrive_month').html(month);
+							
+							dd = this_new_arrive_date.getDate();
+							mm = this_new_arrive_date.getMonth()+1; //January is 0!
+							yyyy = this_new_arrive_date.getFullYear();
+							shortDate = mm+'/'+dd+'/'+yyyy;
+							$('#camping_arrive_date').val(shortDate);
+							
+				}		
+				
+	      
+				
+		}	/* 	<--if parent ID exists or not	*/
+
+			
+			
+			
+			$('#date-range').dateRangePicker({
+					inline:false,
+					format: 'MM-DD-YYYY',
+					singleMonth: true,
+					container: '#date-range-container',
+					alwaysOpen:false,
+					autoClose: true,
+					maxDays: maxnights,
+					minDays: 1,
+					startDate: new Date(soonestDateOnly),
+					endDate: new Date(furthestDateOnly),
+					monthSelect: true,
+			    yearSelect: true,
+			    last_arrival: new Date(last_arrive_date),
+			    arrive_only_msg: moment(last_arrive_date).format('MM, DD YYYY'),
+			    depart_only_msg: moment(furthestDateOnly).format('MM, DD YYYY'),
+			    getValue: function()
+					{ 
+						return this.innerHTML;
+					},
+					beforeShowDay: function(date){
+		        if(dateDiff(last_arrive_date,date,"D") > 0){
+		        		return [true, 'depart_only', 'Depart date Only!']	//indicate the last_arrive_date
+		        }else{
+		        		return [true,'','']	
+		        }
+		    	},
+					setValue: function(s,s1,s2){
+						if(s1 == undefined || s2 == undefined ){
+						// do nothing
+						} else {
+							$('#camping_arrive_date').val(s1);
+							$('#camping_depart_date').val(s2);
+							var ss1 = new Date(s1);
+							var ss2 = new Date(s2);
+							$('#res_nites').html(dateDiff(s1,s2,"D"));
+							if(dateDiff(s1,s2,"D") === 1){
+								$('#res_nites_label').html("NIGHT");
+							}else{
+								$('#res_nites_label').html("NIGHTS");
+							}
+							var day = getDayName('en-US',ss1);
+							var month = getMonthAbbrName('en-US',ss1);
+							$('#camp_arrive_day').html(ss1.getDate());
+							$('#camp_arrive_weekday').html(day);
+							$('#camp_arrive_month').html(month);
+							day = getDayName('en-US',ss2);
+							month = getMonthAbbrName('en-US',ss2);
+							$('#camp_depart_day').html(ss2.getDate());
+							$('#camp_depart_weekday').html(day);
+							$('#camp_depart_month').html(month);
+						}
+					},
+					showShortcuts: false
+
+			}).bind('datepicker-first-date-selected', function(event, obj){
+					event.stopPropagation();
+					if(dateDiff(last_arrive_date,obj.date1,"D") > 0){
+							$('#date-range').data('dateRangePicker').clear();
+					}
+			});
+
+		
+		//	$('#res_nites').html(dateDiff('08/08/2026','08/09/2026',"D"));
+			if(dateDiff('08/08/2026','08/09/2026',"D") === 1){
+				$('#res_nites_label').html("NIGHT");
+			}else{
+				$('#res_nites_label').html("NIGHTS");
+			}
+			
+			$('#date-range').show();
+			$('#res_nites').show();
+			$('#res_nites_label').show();
+			
+		
+
+
+			$( "#grid_view_btn" ).click(function() { 
+				  $("#tabs").hide();
+				  $("#map_key").hide();
+					$("#grid_view_btn").removeClass("grid_view_off");
+					$("#map_view_btn").removeClass("map_view_on");
+					$("#grid_view_btn").addClass("grid_view_on");
+					$("#map_view_btn").addClass("map_view_off");
+
+				  $('#google_map').html("<p style='text-align:center;padding-top:40px;'>Your Grid is Loading...</p>")  
+					$('#google_map').load("/reservations/sites_grid_pub.asp?park_idno="+parent_idno+"&startDate=08/08/2026&endDate=08/09/2026" )
+			});
+		
+			$( "#map_view_btn" ).click(function() {     
+					initialize_map();
+					$("#tabs").show();
+				  $("#map_key").show();
+					$("#grid_view_btn").removeClass("grid_view_on");
+					$("#map_view_btn").removeClass("map_view_off");
+					$("#grid_view_btn").addClass("grid_view_off");
+					$("#map_view_btn").addClass("map_view_on");
+				
+			});   
+			
+
+
+			if (!showStaticMap){
+					$('#google_map').html("<p style='text-align:center;padding-top:40px;'>Your Map is Loading...</p>")  
+					initialize_map();
+					$("#tabs").show();
+					$("#map_key").show();
+			}		
+
+
+
+			$('#parent_idno').change(function(){
+			  $('#actiontype').val("staticMap");
+	      $('#reserve_form').submit();
+			});
+
+
+			var this_color = InitializeColorPalette();
+					$('#host_swatch').css('background-color',this_color.black);
+					$('#closed_swatch').css('background-color',this_color.gray);
+					$('#ada_swatch').css('background-color',this_color.mediumBlue);
+					$('#walkup_swatch').css('background-color',this_color.orange);
+					$('#available_swatch').css('background-color',this_color.deepGreen);
+					$('#not_available_swatch').css('background-color',this_color.deepRed);
+					$('#in_cart_swatch').css('background-color',this_color.darkTeal);
+
+
+			$("#reserve_form").validate({
+				submitHandler: function(form) {
+					unload_screen();
+					form.submit();
+				}
+			});
+			
+			if(parent_idno > 0){
+					$( "#parent_idno" ).css("height",28);
+			}else{
+					$( "#parent_idno" ).css("height",$('#parent_idno > option').length * 30);
+					$( "#parent_idno" ).css("max-height",500);
+			}
+			
+			$('#parent_idno').click(function() {
+			 $(this).height($('#parent_idno > option').length * 30+'px');
+			});
+
+
+		  $('#parent_idno option[value="optionValue"]').prop('selected', true);
+			var selectedOption = $('#parent_idno option:selected')[0];
+					selectedOption.scrollIntoView({
+					    behavior: 'auto', // or "instant" or "smooth"
+					    block: 'nearest' // or "start" or "center" or "end"
+					});
+  
+
+			$( "#tabs" ).tabs();
+
+	});
+</script>
+<div class="content-box">                                                                
+
+		<div class="central-body desk_content ">
+		
+
+
+
+
+
+
+
+
+
+
+<link href="https://fonts.googleapis.com/css?family=Raleway" rel="stylesheet">
+<style type="text/css">
+     .icon{height:20px !important;}
+	 .bigBackgroundTheme{
+		 ;
+	 }
+	 
+	 .marqueeTileContainer{
+	 			padding-right:100px;
+	 			white-space:nowrap;
+	 			text-align:center;
+	 			color:#FFFFFF;
+	 			padding-top:20px;
+	 			font-size:16px;
+	 			text-shadow:2px 2px 7px #000000;
+	 			vertical-align:top;
+	 			display: flex;
+	 			justify-content: center;
+	 	}
+
+</style>
+<script>
+	$(document).ready(function() {                 
+			 
+					$('#flyDownCarNotice').css("margin-right", 0);
+					$('#flyDownCarNotice').show(400);
+			
+			
+			$( "#campLink" ).click(function() {      
+					$('#campForm').submit();  
+			});
+
+			$("#marquee_tile_1a").click(function(){
+					$("#donations").show();
+			});
+
+	});
+	
+	function moveRight(){
+		setTimeout(function(){$('#flyDownCarNotice').css("margin-right", '10%').animate({
+	        "margin-right": "-=10%"
+	    }, 2000, 'swing')},2500)
+	}
+</script>
+
+
+
+
+	<div class="marquee-box">
+		<div id="logo" class="logo" onClick="document.location.href='https://parks.sccgov.org/home'" style="cursor:pointer;color:white;vertical-align:bottom">&nbsp;<span style="display:block;margin-top:70px;"><i class="fas fa-arrow-circle-left photoForeground" style="vertical-align:middle;margin-left:75px;color:#FFFFFF"></i>&nbsp;Parks Home Page</span></div>
+		<div class="no-print" style="float:right;padding-top:10px;vertical-align:middle;">
+				<span class="startpage" id="startpage" style="display:block;margin-right:12px;margin-bottom:10px;"><img src="/assets/images/ico_start_page.png" class="top_bar_icon"  alt="Start Page Icon" title="Go to the start page" style="display:inline-block;vertical-align:middle;margin-right:7px;"><label for="startpage" style="font-size:12px;display:inline-block;vertical-align:middle;color:#FFFFFF;" >Go To Start Page</label></span>
+				<span class="viewcart" id="viewcart" style="display:block;margin-right:12px;margin-bottom:10px;">
+						<img src="/assets/images/ico_cart_basket-w.png" class="top_bar_icon" alt="Shopping Cart Icon" title="See what is in your current order" style="display:inline-block;vertical-align:middle;margin-right:7px;">
+						<label for="viewcart" style="font-size:12px;display:inline-block;vertical-align:middle;color:#FFFFFF;" >Shopping Cart</label>
+				</span>
+				<span class="myaccount"  id="myaccount" style="display:block;margin-right:12px;margin-bottom:10px;">
+						<img src="/assets/images/ico_myaccount.png" class="top_bar_icon" alt="My Account Icon" title="Visit your account information page" style="display:inline-block;vertical-align:middle;margin-right:7px;"><label for="myaccount" style="font-size:12px;color:#FFFFFF;" >My Account</label>
+				</span>
+				
+			
+		</div> 
+		
+		<span class="marqueeTileContainer" >
+
+				<span  id="marquee_tile_1a" class="marqueeTile" href="#donations" target="_self" style="cursor:pointer;vertical-align:top;white-space:normal;width:180px;height:100px;text-align:center;color:#FFF;margin-top:24px;color:#FFF;font-weight:bold" title="Donate Here!">
+						DONATI<span style="display:inline-block;font-size:30px;line-height:30px;">&hearts;</span>NS
+						<br>Support Parks</span>
+        
+        <a  id="marquee_tile_2" class="marqueeTile" href="/reservations/Dimproduct.asp?CategoryID=1034993" target="_self" style="vertical-align:top;white-space:normal;width:180px;height:100px;margin-top:0px;text-align:center;color:#FFF;font-weight:bold" title="Buy Park Gift Certificates">
+						<img src="https://res.cloudinary.com/art-street-interactive-inc/image/upload/v1772223498/14440/site/1515433/ld4l7uw7l7i0sz6rolhp.jpg" style="border: 0; vertical-align:top;width:130px;margin:auto" alt="">
+						<br>Give the gift of Parks!</a>
+        
+        <a  id="marquee_tile_3" class="marqueeTile" href="/reservations/product.asp?CategoryID=1081134" target="_self" style="white-space:normal;width:180px;height:100px;text-align:center;vertical-align:top;color:#FFF;font-weight:bold" title="Buy Uvas Park Day Passes">
+        		<img src="/rare/assets/images/VWmicrobus.png" style="border: 0; vertical-align: middle;width:130px;margin-top:8px;" alt="display:inline-block;">
+        		<br>Uvas&nbsp;Day&nbsp;Passes!</a>
+
+		</span>
+		
+		
+		
+		<!--
+		<span class="marqueeTileContainer" style="white-space:nowrap;text-align:center;color:#FFFFFF;margin-top:24px;margin-right:8px;font-size:16px;text-shadow:2px 2px 7px #000000;">
+			
+				<a id="marquee_tile_1" class="marqueeTile" href="#donations" rel="modal:open" type="button" id="donate_btn" title="Donate Here!" style="border:none;border-radius:18px;padding:9px;padding-bottom:12px;color:#FFFFFF;text-shadow:3px 3px 3px #000000;font-size:20px;display:inline-block;width:120px;margin:0px auto;white-space:nowrap;">DONATI<span style="display:inline-block;font-size:30px;color:#D3E845;line-height:30px;">&hearts;</span>NS</a><span style="font-size:13px;line-height:15px;display:block;">Support your favorite Parks Programs</span></a>
+
+				<a id="marquee_tile_2" class="marqueeTile" href="" target="_self" type="button" id="gift_cert_btn"  style="border:none;padding:9px;padding-bottom:12px;color:#FFFFFF;height:96px;text-align:center;font-size:20px;display:inline-block;width:130px;margin:0px auto;white-space:nowrap;background: url('https://res.cloudinary.com/art-street-interactive-inc/image/upload/c_limit,f_auto,w_130/14440/site/1515433/hnca5heactzxunjpr6zs') top no-repeat;text-shadow:3px 3px 3px #000000;line-height:20px;">
+						<span style="display:block;font-size:14px;margin-top:-25px;padding:4px;line-height:6px;">Give the gift of Parks!</span>
+				</a>
+				<a id="marquee_tile_3" class="marqueeTile"  href="/reservations/product.asp?CategoryID=1081134" target="_self" style="display:inline-block;vertical-align:top;white-space:normal;width:165px;height:96px;text-align:center;" title="Day Passes available at our online General Store"><img src="/rare/assets/images/vehicle_day_pass.png" style="border: 0; vertical-align: middle;width:130px;margin-top:8px;" alt="display:inline-block;"><span style="margin:4px auto;display:block;width:150px;line-height:13px;vertical-align:top;color:#FFFFFF;text-shadow:3px 3px 3px #000000;">Uvas&nbsp;Day&nbsp;Passes!</span></a>
+		
+		-->
+</span>
+		
+		
+		
+
+		
+
+	</div>
+	
+	
+
+                               
+
+
+ 	<a name="CONTENT" id="livePageTop" ></a>
+
+	<div style="display:block;white-space:nowrap;padding:0px;margin:0px;">
+
+			<div class="navBar">
+				   	<a class="navBtn thin-open-med nav_highlight" href="/reservation/camping" target="_self">Camping</a> &nbsp;&nbsp;
+						<a class="navBtn thin-open-med" href="/reservation/dayuse" target="_self">Picnicking</a> &nbsp;&nbsp;  
+						<!--						<a class="navBtn thin-open-med" href="/reservations/product.asp" target="_self">General Store</a> &nbsp;&nbsp;-->
+						<a class="navBtn thin-open-med" href="/reservations/pass_sales.asp?actiontype=park_passes" target="_self">Annual Passes</a> &nbsp;&nbsp;
+<!--						<a class="navBtn thin-open-med" href="/registrations/programs.asp" target="_self">Classes</a> &nbsp;&nbsp;-->
+						<a class="navBtn thin-open-med" href="/reservations/product.asp?CategoryID=1081134" target="_self">Day Passes</a> &nbsp;&nbsp;                                                                    
+						<a class="navBtn thin-open-med" href="/reservation/facility/FSP.asp" target="_self">Field Sports</a> &nbsp;&nbsp; 
+						<a class="navBtn thin-open-med" href="/reservations/boating_home.asp"  target="_self">Boating</a> &nbsp;&nbsp;                                                                  
+			</div>
+			
+	</div>
+	
+	<form id="campForm" name="campForm" action="/reservation/camp/" method="POST">     
+		<input id="camp_parent_idno" type="hidden" name="parent_idno" value="1428495"> 
+	</form>
+<script type="text/javascript" src='/intranet/Admin/mapbuilder/modal.js'></script> 
+		<p class="ghosted_fat_title">Camping & RV Reservations</p>
+		</div>
+
+	<div class="grid-reservation">
+		<div class="col-25" style="height:2000px;">
+             
+			<form method="post" action="/reservation/camping/index.asp" name="reserve_form" id="reserve_form">
+				<input type="hidden" name="calendarFirstBookableDate" id="calendarFirstBookableDate" value="">
+				<input type="hidden" name="calendarLastBookableDate" id="calendarLastBookableDate" value=''>
+				<input type="hidden" name="reserve_type" id="reserve_type" value='camping'>
+				<input type="hidden" name="max_consecutive_nights" id="max_consecutive_nights" value='14'>
+				<input type="hidden" name="min_consecutive_nights" id="min_consecutive_nights" value='1'>
+
+			<div class="ui-widget-content ui-corner-all grid-widget" style="min-height:300px;margin-top:9px;">
+               
+				
+					 <fieldset style="display:block;">	
+						<legend> Which&nbsp;Park?</legend>
+							<select id="parent_idno" name="parent_idno" class="ui-widget-content" style="width:100%;margin:0px;background:none;border:none;background-color:#FFFFFF;font-size:12px;" required size="5" >
+
+								<option value="" style="color:DarkOrange;">Select a Park</option>
+								<option value='3' 
+									class="ghost_title_med"
+									style="font-size:16px;color:#0099CC;margin-bottom:4px;"
+									title="Coyote Lake"
+									data-zoom='17' 
+									data-lat='37' 
+									data-lng='-122' 
+									data-minnights='1' 
+									data-maxnights='14' 
+									data-soonestDateOnly='7/29/2026' 
+									data-furthestDateOnly='1/28/2027'   >
+									Coyote Lake</option>
+
+							<option value='6' 
+									class="ghost_title_med"
+									style="font-size:16px;color:#0099CC;margin-bottom:4px;"
+									title="Joseph Grant Park"
+									data-zoom='17' 
+									data-lat='37' 
+									data-lng='-122' 
+									data-minnights='1' 
+									data-maxnights='14' 
+									data-soonestDateOnly='7/29/2026' 
+									data-furthestDateOnly='1/28/2027'  selected >
+									Joseph Grant Park</option>
+
+							<option value='8' 
+									class="ghost_title_med"
+									style="font-size:16px;color:#0099CC;margin-bottom:4px;"
+									title="Mt Madonna Park"
+									data-zoom='17' 
+									data-lat='37' 
+									data-lng='-122' 
+									data-minnights='1' 
+									data-maxnights='14' 
+									data-soonestDateOnly='7/29/2026' 
+									data-furthestDateOnly='1/28/2027'   >
+									Mt Madonna Park</option>
+
+							<option value='9' 
+									class="ghost_title_med"
+									style="font-size:16px;color:#0099CC;margin-bottom:4px;"
+									title="Sanborn"
+									data-zoom='17' 
+									data-lat='37' 
+									data-lng='-122' 
+									data-minnights='1' 
+									data-maxnights='14' 
+									data-soonestDateOnly='7/29/2026' 
+									data-furthestDateOnly='1/28/2027'   >
+									Sanborn</option>
+
+							<option value='12' 
+									class="ghost_title_med"
+									style="font-size:16px;color:#0099CC;margin-bottom:4px;"
+									title="Uvas Canyon Park"
+									data-zoom='17' 
+									data-lat='37' 
+									data-lng='-122' 
+									data-minnights='1' 
+									data-maxnights='14' 
+									data-soonestDateOnly='7/29/2026' 
+									data-furthestDateOnly='1/28/2027'   >
+									Uvas Canyon Park</option>
+
+							
+						</select>
+					</fieldset> 
+					
+			   
+        <br>
+
+				<div id="datesAndFilters" >
+					<fieldset style="display:block;">
+						<legend>Choose Dates</legend>
+						<div id="wrapper">
+								
+						<div id="date-range-container" style="width:100%;"></div>
+									
+									
+					<span id="date-range" style="display:none;">
+						
+							<span class="mbl_big_button " id="med_date_div_arr" data-target="camping_arrive_date" class="mbl_big_button" style="display:inline-block;border:2px solid white;">
+								<span style="display:inline-block;text-align:left;vertical-align:top;">
+										<span id="camp_arrive_weekday" class="med_weekday_div" style="display:inline-block;">Sat</span>
+										<span id="camp_arrive_month" class="med_month_div" style="display:inline-block;">Aug</span>
+									</span>
+								<span style="display:block;vertical-align:top;">
+									<span id="camp_arrive_day" class="big_day_div" style="display:block;">8</span>
+									<label id="arriving_label" for="arrive_date" class="italic_label"
+									style="font-size:14px;display:block;">arrive</label>
+								</span>
+							</span>
+							<input type="hidden" id="camping_arrive_date" name="camping_arrive_date" value="08/08/2026" class="mbl_hidden_date" /> 
+					
+							
+							<span id="starsAndNights" style="display:inline-block;">
+									<img src="/assets/images/camava_stars_blue.png"
+										style="display:block;vertical-align:middle;width:30px;height:20px;border:0;margin:1px auto;margin-top:3px;"
+										alt="">
+									<span id="res_nites"
+										style="color:white-space:normal;line-height:20px;display:block;font-size:2.0em;width:30px;margin:5px auto;text-align:center;">
+										1
+									</span>
+									<span id="res_nites_label" style="display:block;font-size:10px;">NIGHT</span>
+							</span>
+
+						
+							<span id="med_date_div_dep" data-target="camping_depart_date" class="mbl_big_button" style="display:inline-block;border:2px solid white;">
+								<span style="display:inline-block;text-align:left;vertical-align:top;">
+										<span id="camp_depart_weekday" class="med_weekday_div" style="display:inline-block;">Sun</span>  
+										<span id="camp_depart_month" class="med_month_div" style="display:inline-block;">Aug</span>
+									</span>
+								<span style="display:block;"><span id="camp_depart_day"
+										class="big_day_div" style="display:block;">9</span>
+									<label id="departing_label" for="camping_depart_date" class="italic_label"
+									style="font-size:14px;display:block;">depart</label>
+								</span>
+							</span>
+							<input type="hidden" id="camping_depart_date" name="camping_depart_date" value="08/09/2026" class="mbl_hidden_date" />
+								
+					
+					</span>
+
+								
+						</div>
+					</fieldset>
+
+					
+					<br>
+
+					<button type="submit" class="BigBtn AlphaBtn" style="width:100%;font-size:16px;margin-bottom:2px;">Show Available Sites</button>
+					
+					
+										
+					
+					
+<script type="text/javascript">
+	$( document ).ready(function() {
+
+		$(".filter-header").click(function() {
+		  $( ".filter-content" ).slideToggle("slow");
+		  $('#filterFieldset').css('background-color','rgba(255, 255, 255, .9)');
+		  $('#filterLegend').toggleClass( 'ui-icon-minus' );
+		  $('#filterLegend').toggleClass('ui-icon-plus');
+		});
+
+	});
+</script>
+
+
+
+<div class="ui-corner-all expand-o-box" style="margin:0px auto;width:100%;">
+
+
+	<fieldset id="filterFieldset" style="background:rgba(255, 255, 255, .9);border:none;">
+		<span class="filter-header" style="" >
+			<legend id="filterLegend" class="ui-btn ui-icon-search ui-btn-icon-left ghost_title ui-shadow ui-corner-all" style="font-size:18px;border:none;width:100%;color:#006282;background-color:#FFF;">&nbsp;Search Options</legend>
+	    </span>
+		<div class="filter-content hide" 
+				style="white-space:nowrap;text-align:left;">
+
+				
+
+				
+				<div  style="padding-bottom:8px;">
+					<label><strong>What Kind of Site?</strong></label><br>
+				  
+					<select id="site_type_idno" name="site_type_idno" style="width:100%">
+						<option value="-1">Select a Site Type</option>
+						
+												<optgroup label="Categories">
+										<option value="-1386550">Camping - Tent</option>
+									<option value="-1386484">Group Camping</option>
+									<option value="-1386485">Picnic - Uncovered</option>
+								
+												</optgroup><optgroup label="Specific Types">
+										<option value="601666">Camping - Tent</option>
+									<option value="601464">Group Camping - 150 People</option>
+									<option value="601470">Group Camping - 40 People</option>
+								
+					</select>
+				</div>
+				
+				<div style="padding-bottom:8px;">
+					<label><strong>Must Have Hookups:</strong></label>
+
+					
+						<div><label><input id="filter_water" name="filter_water" type="checkbox"  value="Y"> Water </label></div>
+					
+						<div><label><input id="filter_electric" name="filter_electric" type="checkbox"  value="Y"> Electric </label></div>
+					
+				</div>
+				
+					<div  style="padding-bottom:8px;">
+						<label><strong>More Must-Haves:</strong></label>
+						
+						<div >
+							<input id="fltr_allows_pets" name="fltr_allows_pets" type="checkbox"  value="Y">&nbsp;
+							<label for="fltr_allows_pets"><img src="/assets/images/ico_pets_allowed.png" style="border:none;height:24px;vertical-align:text-top;margin-right:3px" alt="Must Allow Pets Icon">Must Allow Pets</label>
+						</div>
+						
+						<div >
+							<input id="fltr_allows_tents" name="fltr_allows_tents" type="checkbox"  value="Y">&nbsp;
+							<label for="fltr_allows_tents"><img src="/assets/images/ico_tents_allowed.png" style="border:none;height:21px;vertical-align:text-top;margin-right:3px;" alt="Must Allow Tents Icon">Must Allow Tents</label>
+						</div>
+						
+						<div >
+							<input id="fltr_ADA_only" name="fltr_ADA_only" type="checkbox"   value="Y">&nbsp;
+							<label for="fltr_ADA_only"><img src="/assets/images/ico_ADA.png" style="border:none;width:24px;height:24px;vertical-align:text-top;" alt="Sites Must be ADA Accessible">&nbsp;ADA Sites Only</label>
+						</div>
+						
+	                </div>
+				
+
+		</div>
+	</fieldset>
+
+    
+
+</div>
+
+
+
+				</div>
+				<span class="overviews" style="display:block;padding:10px;"><p><span class="headline_B" style="color: #982806 font-family: 'open sans', sans-serif font-size: 25px font-weight: bold letter-spacing: -1px">Notice of Fee Increase</span></p>
+<p><span class="body_B">Fees for camping (tent, RV, and yurts only) are changed as of March 1, 2026. Reservations made before March 1, 2026 are not affected as long as no changes are requested. Any changes made to a reservation after March 1st will be subject to the newly implemented fees. Tent camping, and RV camping fees changed by 10%, and yurt camping fees changed by 5%.&nbsp</span></p></span>
+			
+
+        <input type="hidden" name="actiontype" id="actiontype" value='search'>
+				<input type="hidden" name="hdreslength" id="hdreslength">
+	      
+        </div>     	
+				
+			</form>
+			
+			</div>
+
+			   	
+			  <div class="col-75" style="margin-top:30px;position:relative;"><!-- right col-->
+				
+				
+							<div id="map_view_btn" class="map_view_on" ><i class="fa-solid fa-map-location-dot"></i>&nbsp;Map View</div>
+							<div id="grid_view_btn" class="grid_view_off" ><i class="fa-solid fa-table-cells"></i>&nbsp;Grid View</div>
+							<button id="hide_map" class="SmBtn ui-corner-top" style="float:right;white-space:nowrap;width:100px;position:relative;top:-20px;">
+HIDE
+</button>
+<button id="show_map" class="SmBtn ui-corner-top" style="float:right;font-size:10px;white-space:nowrap;width:100px;display:none;position:relative;top:-20px;">
+SHOW
+</button>
+<button id="big_map" class="SmBtn ui-corner-top" style="float:right;font-size:10px;white-space:nowrap;width:100px;position:relative;top:-20px;">
+LARGE VIEW
+</button>
+<button id="half_map" class="SmBtn ui-corner-top" style="float:right;font-size:10px;white-space:nowrap;width:100px;position:relative;top:-20px;display:none;">
+SMALL VIEW
+</button>
+<br style="clear:left;">
+<script>
+   $(document).ready(function() {
+		$('#show_map').click(function(){
+			$('#google_map').height(275);
+			$('#hide_map').show();
+			$('#big_map').show();
+			$(this).toggle();
+		});
+
+		$('#big_map').click(function(){
+			$('#google_map').height(550);
+			google.maps.event.trigger(map, 'resize');
+			$('#big_map').hide();
+			$('#half_map').show();
+		});
+
+		$('#half_map').click(function(){
+			$('#google_map').height(275);
+			google.maps.event.trigger(map, 'resize');
+			$('#half_map').hide();
+			$('#big_map').show();
+		});
+
+		$('#hide_map').click(function(){
+			$('#google_map').height(30);
+			$('#show_map').show(); 
+			$('#big_map').hide();
+			$(this).toggle();
+		});
+	});
+				
+				
+</script>
+
+							<div id="google_map"  class="ui-corner-top google-map  google-map-halved" ></div>
+					
+								<div id="tabs" style="display:none;" >
+										<ul style="overflow:auto;">
+	<li class="panto-allparks" data-lat="" data-lng="" data-zoom="">
+		<a href="#tabs-0" class="tab-allpark">All Park Areas:</a>
+	</li>
+
+	
+			<li class="panto-coordinates panto-mapCard" id="tab-1434046" data-id="1434046" data-lat="37.3349137798165" data-lng="-121.716863275298" data-zoom="18" data-objParkItem="1434046" >
+				<a href="#tabs-1434046">Equestrian</a>
+			</li>
+	
+			<li class="panto-coordinates panto-mapCard" id="tab-1434044" data-id="1434044" data-lat="37.3271590458281" data-lng="-121.714796631476" data-zoom="18" data-objParkItem="1434044" >
+				<a href="#tabs-1434044">Snell</a>
+			</li>
+	
+</ul>
+
+
+<script>
+    $(document).ready(function() {
+
+    var tabDataId = '';
+    var liTabs = $('li.ui-tabs-tab');
+
+
+    for (i = 0; i < liTabs.length; i++) {
+
+    	var liTab = liTabs[i];
+    	var liDataId = $(liTab).data('id');
+
+    	if (parseInt(tabDataId) === parseInt(liDataId)){
+
+			console.log('index:  ',i);
+    	console.log('liDataId',liDataId);
+
+    	$("#tabs").tabs("option", "active", i);
+
+			var row = $(liTab);
+			var lat = $(row).data('lat');
+			var lng = $(row).data('lng');
+			var zoom = $(row).data('zoom');
+			var latlng = new google.maps.LatLng(lat, lng);
+
+			map.panTo(latlng); // Move it Move it!
+			//map.setZoom(zoom)
+    	}
+	}
+
+
+    });
+</script>
+
+
+								</div><!-- /.col -->
+				<style type="text/css">
+<!--
+	.map_key{                 
+		width:100%;
+		min-width:400px;
+		height:29px;
+		display:inline-block;
+		padding:0px;
+		vertical-align:middle;
+		background-color:#FFFFFF;
+		text-align:left;
+	}
+	.map_key_item{            
+      	height:32px;
+		line-height:32px;
+		display:inline-block;
+		padding:0px;
+		font-size:10px;
+		vertical-align:middle;	
+		margin-right:9px;
+	}
+	.map_key_color_swatch{
+		background-color:white;
+		border:2px solid #FFFFFF; 
+		width:18px;
+       	height:13px;
+		display:inline-block;
+		padding:0px;
+		vertical-align:middle;
+		margin-right:4px;
+	}	
+-->
+</style>
+
+
+<div class="map_key ui-corner-left" id="map_key" style="font-weight:600;display:none; background-color:#597A1F;color:#FFFFFF;line-height:22px;">           
+	<span style="vertical-align:middle;margin:5px;margin-right:12px;margin-top:3px;display:inline-block;border-radius:6px;background-color:#FFFFFF;color:#597A1F;padding:0px 7px;">KEY</span>
+	<div id="key_available_item" class="map_key_item"><div class="map_key_color_swatch" id="available_swatch" style="background-color:rgba(17, 166, 0, 1)">&nbsp;</div>AVAILABLE</div>                      
+	<div id="key_not_available_item" class="map_key_item"><div class="map_key_color_swatch" id="not_available_swatch" style=" ">&nbsp;</div>NOT&nbsp;AVAILABLE</div>
+	<div id="key_host_item" class="map_key_item"><div class="map_key_color_swatch" id="host_swatch" style="">&nbsp;</div>CAMP&nbsp;HOST</div>
+	<div id="key_closed_item" class="map_key_item"><div class="map_key_color_swatch" id="closed_swatch" style="">&nbsp;</div>CLOSED</div>
+	<div id="key_ada_item" class="map_key_item"><div class="map_key_color_swatch" id="ada_swatch" style="">&nbsp;</div>ADA&nbsp;ACCESSIBLE</div>
+	<div id="key_walkup_item" class="map_key_item"><div class="map_key_color_swatch" id="walkup_swatch" style="">&nbsp;</div>WALK-UPS</div>
+   <!--	<div id="key_in_cart_item" class="map_key_item"><div class="map_key_color_swatch" id="in_cart_swatch" style="">&nbsp;</div>IN CART</div> -->
+	<span class="interesting" style="display:block;color:red;">Sites not listed below are not available.</span>
+</div>
+						  <div id="tabs-1" class="container-mapCard">
+								<form method="post" action="/reservations/siteDetails.asp" name="reservation_form" id="reservation_form">
+									<input type="hidden" name="camping_arrive_date" id="site_details_arrive_date" value='8/8/2026'>
+									<input type="hidden" name="camping_depart_date" id="site_details_depart_date" value='8/9/2026'>
+									<input type="hidden" name="reserve_type" id="site_details_reserve_type" value='camping'>
+									<style>
+
+/* I add this for all my images so they're responsive */
+img {
+  height: auto;
+  max-width: 100%;
+}
+
+.card-col {
+  margin-bottom: 28px;
+}
+
+.card-col-action {
+  margin: 0 auto;
+  text-align: center;
+  height: 50px;;
+}
+
+.card-col-img{
+	padding-right: 0px;
+}
+
+</style>
+
+
+<div class="container-fluid mapCard" style="position:relative;margin-bottom:0px;padding:0px;" id="SiteCards">
+	
+
+						<div id="card_item_213" class="inline row card-col ui-widget-content"data-id="213" data-park_area_idno="2779844">
+							<div class="inline-block">
+								<div class="card-col-img thumb-div"  data-id="213" style="position:relative;display:inline-block;text-align:center;padding-top:4px;padding-right:6px;" data-lat="37.33175140851046" data-lng="-121.71712000072586" >
+											<a href='/large_photo.asp?photo=w_576,h_432/14440/site/213/bmouhx0cu9kruse2eiaj'   class='thumbnailLink'>
+												<span style="display:block;width:100%;height:100%;clip-path: inset(0px 0px 0px 0 round 14px);">
+														<img src='https://res.cloudinary.com/art-street-interactive-inc/image/upload/c_limit,f_auto,w_500,h_500/14440/site/213/bmouhx0cu9kruse2eiaj' 
+														class='thumbnail' 
+														data-photo_file_name='hv13.3.JPG' 
+														id='thumbnail_213' 
+														alt="Site Photo" >
+												</span>
+											</a>
+
+											<button type='submit'
+											name='item_idno'
+											value='213'
+											class="MedBtn AlphaBtn"
+											data-actiontype="camping"
+											data-site="site"
+											data-siteidno="213"
+											data-parent_idno="6"
+											data-usetype="camping"
+											style="margin:0px;width:100%;" >
+											Reserve
+											</button>
+
+
+											<div class="desktopDetailsBtn" style="">
+												<div class="reservation-helper-text"></div>
+											</div>
+											
+								</div>
+
+								<div class="siteNameStats  panto-coordinates"
+										style="max-width:350px;color:#006282;display:inline-block;font-weight:bold;margin-top:6px;padding-left:12px;white-space:normal;"
+										data-id="213"
+										data-lat="37.33175140851046"
+										data-lng="-121.71712000072586" >
+										<span class="block ghost_title_lg" style="max-width:350px;white-space:normal;"> 
+												Site:&nbsp; 12<span class='ghost_title_med' style='display:block;'>Joseph Grant Park</span>
+										</span>
+										<span class="ghost_title_med" style="display:block;">	
+													
+															<div>Max People:&nbsp;8</div>
+													
+													Use Fee:&nbsp;$41.00
+													<span class="minor_info">(other fees & taxes may apply)</span>
+													Camping - Tent
+													
+										</span>
+								</div>	
+								
+							</div>	
+							<div class="inline-block  panto-coordinates" style="white-space:nowrap;padding-top:14px;color:#006B8F;" data-id="213" data-lat="37.33175140851046" data-lng="-121.71712000072586" >
+									<div class=" columns_two" style="display:inline-block;vertical-align:top;margin-right:18px;min-width:168px;text-align:left;" data-id="213">
+					<ul class="amenity_summary">
+						
+									<li  >Parking Length 30 ft</span>
+						
+									<li  >Campfire</span>
+						
+									<li  >BBQ</span>
+						
+									<li  >Picnic Table</span>
+						
+									<li  >Water </span>
+						
+									<li  >Two (2) Pets Allowed</span>
+						
+									<li  > Max Vehicles: 2</span>
+						
+									<li  >Tents Allowed</span>
+						</ul></div>
+	           	<div style="margin-top:8px;display:inline-block;vertical-align:top;">
+				
+										<span class="block amenity_summary align-top">
+											<b>Site Type:</b>&nbsp;Camping - Tent
+										</span>
+										<span class="block amenity_summary align-top">
+											<b>Parking:</b>&nbsp;
+											<span class="inline align-top">
+													30 ft<span class="interesting" style="font-size:16px;">&nbsp;max</span><br>Paved<br>Back In
+											</span>
+											<span style="display:block;color:#470000;"><br>30' Max Combined Vehicle Length</span><br>
+													<img src="/assets/images/ico_drive_backIn.png" style="vertical-align:top;border: 0;width:40px;" alt="RV Parking: Back In" title="RV Parking: Back In">&nbsp;Back&nbsp;In
+											
+										</span>
+								
+							</div>
+			
+							</div>	
+					</div>		
+								
+					<br clear="both">
+				
+			
+					<!--end each mapcard -->
+
+	
+
+						<div id="card_item_214" class="inline row card-col ui-widget-content"data-id="214" data-park_area_idno="2779844">
+							<div class="inline-block">
+								<div class="card-col-img thumb-div"  data-id="214" style="position:relative;display:inline-block;text-align:center;padding-top:4px;padding-right:6px;" data-lat="37.33176633758451" data-lng="-121.71657551229583" >
+											<a href='/large_photo.asp?photo=w_576,h_432/14440/site/214/sxbjbkzxpkk1pja8x6dg'   class='thumbnailLink'>
+												<span style="display:block;width:100%;height:100%;clip-path: inset(0px 0px 0px 0 round 14px);">
+														<img src='https://res.cloudinary.com/art-street-interactive-inc/image/upload/c_limit,f_auto,w_500,h_500/14440/site/214/sxbjbkzxpkk1pja8x6dg' 
+														class='thumbnail' 
+														data-photo_file_name='hv14.3.JPG' 
+														id='thumbnail_214' 
+														alt="Site Photo" >
+												</span>
+											</a>
+
+											<button type='submit'
+											name='item_idno'
+											value='214'
+											class="MedBtn AlphaBtn"
+											data-actiontype="camping"
+											data-site="site"
+											data-siteidno="214"
+											data-parent_idno="6"
+											data-usetype="camping"
+											style="margin:0px;width:100%;" >
+											Reserve
+											</button>
+
+
+											<div class="desktopDetailsBtn" style="">
+												<div class="reservation-helper-text"></div>
+											</div>
+											
+								</div>
+
+								<div class="siteNameStats  panto-coordinates"
+										style="max-width:350px;color:#006282;display:inline-block;font-weight:bold;margin-top:6px;padding-left:12px;white-space:normal;"
+										data-id="214"
+										data-lat="37.33176633758451"
+										data-lng="-121.71657551229583" >
+										<span class="block ghost_title_lg" style="max-width:350px;white-space:normal;"> 
+												Site:&nbsp; 13<span class='ghost_title_med' style='display:block;'>Joseph Grant Park</span>
+										</span>
+										<span class="ghost_title_med" style="display:block;">	
+													
+															<div>Max People:&nbsp;8</div>
+													
+													Use Fee:&nbsp;$41.00
+													<span class="minor_info">(other fees & taxes may apply)</span>
+													Camping - Tent
+													
+										</span>
+								</div>	
+								
+							</div>	
+							<div class="inline-block  panto-coordinates" style="white-space:nowrap;padding-top:14px;color:#006B8F;" data-id="214" data-lat="37.33176633758451" data-lng="-121.71657551229583" >
+									<div class=" columns_two" style="display:inline-block;vertical-align:top;margin-right:18px;min-width:168px;text-align:left;" data-id="214">
+					<ul class="amenity_summary">
+						
+									<li  >Parking Length 30 ft</span>
+						
+									<li  >Campfire</span>
+						
+									<li  >BBQ</span>
+						
+									<li  >Picnic Table</span>
+						
+									<li  >Water </span>
+						
+									<li  >Two (2) Pets Allowed</span>
+						
+									<li  > Max Vehicles: 2</span>
+						
+									<li  >Tents Allowed</span>
+						</ul></div>
+	           	<div style="margin-top:8px;display:inline-block;vertical-align:top;">
+				
+										<span class="block amenity_summary align-top">
+											<b>Site Type:</b>&nbsp;Camping - Tent
+										</span>
+										<span class="block amenity_summary align-top">
+											<b>Parking:</b>&nbsp;
+											<span class="inline align-top">
+													30 ft<span class="interesting" style="font-size:16px;">&nbsp;max</span><br>Paved<br>Back In
+											</span>
+											<span style="display:block;color:#470000;"><br>30' Max Combined Vehicle Length</span><br>
+													<img src="/assets/images/ico_drive_backIn.png" style="vertical-align:top;border: 0;width:40px;" alt="RV Parking: Back In" title="RV Parking: Back In">&nbsp;Back&nbsp;In
+											
+										</span>
+								
+							</div>
+			
+							</div>	
+					</div>		
+								
+					<br clear="both">
+				
+			
+					<!--end each mapcard -->
+
+	
+
+						<div id="card_item_217" class="inline row card-col ui-widget-content"data-id="217" data-park_area_idno="2779844">
+							<div class="inline-block">
+								<div class="card-col-img thumb-div"  data-id="217" style="position:relative;display:inline-block;text-align:center;padding-top:4px;padding-right:6px;" data-lat="37.33133765870591" data-lng="-121.71730239093887" >
+											<a href='/large_photo.asp?photo=w_576,h_432/14440/site/217/f6itjenkjmqhhujj8ntq'   class='thumbnailLink'>
+												<span style="display:block;width:100%;height:100%;clip-path: inset(0px 0px 0px 0 round 14px);">
+														<img src='https://res.cloudinary.com/art-street-interactive-inc/image/upload/c_limit,f_auto,w_500,h_500/14440/site/217/f6itjenkjmqhhujj8ntq' 
+														class='thumbnail' 
+														data-photo_file_name='hv17.3.JPG' 
+														id='thumbnail_217' 
+														alt="Site Photo" >
+												</span>
+											</a>
+
+											<button type='submit'
+											name='item_idno'
+											value='217'
+											class="MedBtn AlphaBtn"
+											data-actiontype="camping"
+											data-site="site"
+											data-siteidno="217"
+											data-parent_idno="6"
+											data-usetype="camping"
+											style="margin:0px;width:100%;" >
+											Reserve
+											</button>
+
+
+											<div class="desktopDetailsBtn" style="">
+												<div class="reservation-helper-text"></div>
+											</div>
+											
+								</div>
+
+								<div class="siteNameStats  panto-coordinates"
+										style="max-width:350px;color:#006282;display:inline-block;font-weight:bold;margin-top:6px;padding-left:12px;white-space:normal;"
+										data-id="217"
+										data-lat="37.33133765870591"
+										data-lng="-121.71730239093887" >
+										<span class="block ghost_title_lg" style="max-width:350px;white-space:normal;"> 
+												Site:&nbsp; 16<span class='ghost_title_med' style='display:block;'>Joseph Grant Park</span>
+										</span>
+										<span class="ghost_title_med" style="display:block;">	
+													
+															<div>Max People:&nbsp;8</div>
+													
+													Use Fee:&nbsp;$41.00
+													<span class="minor_info">(other fees & taxes may apply)</span>
+													Camping - Tent
+													
+										</span>
+								</div>	
+								
+							</div>	
+							<div class="inline-block  panto-coordinates" style="white-space:nowrap;padding-top:14px;color:#006B8F;" data-id="217" data-lat="37.33133765870591" data-lng="-121.71730239093887" >
+									<div class=" columns_two" style="display:inline-block;vertical-align:top;margin-right:18px;min-width:168px;text-align:left;" data-id="217">
+					<ul class="amenity_summary">
+						
+									<li  >Campfire</span>
+						
+									<li  >BBQ</span>
+						
+									<li  >Picnic Table</span>
+						
+									<li  >Water </span>
+						
+									<li  >Two (2) Pets Allowed</span>
+						
+									<li  > Max Vehicles: 2</span>
+						
+									<li  >Tents Allowed</span>
+						</ul></div>
+	           	<div style="margin-top:8px;display:inline-block;vertical-align:top;">
+				
+										<span class="block amenity_summary align-top">
+											<b>Site Type:</b>&nbsp;Camping - Tent
+										</span>
+										<span class="block amenity_summary align-top">
+											<b>Parking:</b>&nbsp;
+											<span class="inline align-top">
+													Paved<br>Back In
+											</span>
+											
+													<img src="/assets/images/ico_drive_backIn.png" style="vertical-align:top;border: 0;width:40px;" alt="RV Parking: Back In" title="RV Parking: Back In">&nbsp;Back&nbsp;In
+											
+										</span>
+								
+							</div>
+			
+							</div>	
+					</div>		
+								
+					<br clear="both">
+				
+			
+					<!--end each mapcard -->
+
+	
+
+						<div id="card_item_224" class="inline row card-col ui-widget-content"data-id="224" data-park_area_idno="2779844">
+							<div class="inline-block">
+								<div class="card-col-img thumb-div"  data-id="224" style="position:relative;display:inline-block;text-align:center;padding-top:4px;padding-right:6px;" data-lat="37.3285966987208" data-lng="-121.71574894649396" >
+											<a href='/large_photo.asp?photo=w_576,h_432/14440/site/224/ag7vmebdben8daufxgmq'   class='thumbnailLink'>
+												<span style="display:block;width:100%;height:100%;clip-path: inset(0px 0px 0px 0 round 14px);">
+														<img src='https://res.cloudinary.com/art-street-interactive-inc/image/upload/c_limit,f_auto,w_500,h_500/14440/site/224/ag7vmebdben8daufxgmq' 
+														class='thumbnail' 
+														data-photo_file_name='snell 24.3.JPG' 
+														id='thumbnail_224' 
+														alt="Site Photo" >
+												</span>
+											</a>
+
+											<button type='submit'
+											name='item_idno'
+											value='224'
+											class="MedBtn AlphaBtn"
+											data-actiontype="camping"
+											data-site="site"
+											data-siteidno="224"
+											data-parent_idno="6"
+											data-usetype="camping"
+											style="margin:0px;width:100%;" >
+											Reserve
+											</button>
+
+
+											<div class="desktopDetailsBtn" style="">
+												<div class="reservation-helper-text"></div>
+											</div>
+											
+								</div>
+
+								<div class="siteNameStats  panto-coordinates"
+										style="max-width:350px;color:#006282;display:inline-block;font-weight:bold;margin-top:6px;padding-left:12px;white-space:normal;"
+										data-id="224"
+										data-lat="37.3285966987208"
+										data-lng="-121.71574894649396" >
+										<span class="block ghost_title_lg" style="max-width:350px;white-space:normal;"> 
+												Site:&nbsp; 21<span class='ghost_title_med' style='display:block;'>Joseph Grant Park</span>
+										</span>
+										<span class="ghost_title_med" style="display:block;">	
+													
+															<div>Max People:&nbsp;8</div>
+													
+													Use Fee:&nbsp;$41.00
+													<span class="minor_info">(other fees & taxes may apply)</span>
+													Camping - Tent
+													
+										</span>
+								</div>	
+								
+							</div>	
+							<div class="inline-block  panto-coordinates" style="white-space:nowrap;padding-top:14px;color:#006B8F;" data-id="224" data-lat="37.3285966987208" data-lng="-121.71574894649396" >
+									<div class=" columns_two" style="display:inline-block;vertical-align:top;margin-right:18px;min-width:168px;text-align:left;" data-id="224">
+					<ul class="amenity_summary">
+						
+									<li  >Parking Length 30 ft</span>
+						
+									<li  >Campfire</span>
+						
+									<li  >BBQ</span>
+						
+									<li  >Picnic Table</span>
+						
+									<li  >Water </span>
+						
+									<li  >Two (2) Pets Allowed</span>
+						
+									<li  > Max Vehicles: 2</span>
+						
+									<li  >Tents Allowed</span>
+						</ul></div>
+	           	<div style="margin-top:8px;display:inline-block;vertical-align:top;">
+				
+										<span class="block amenity_summary align-top">
+											<b>Site Type:</b>&nbsp;Camping - Tent
+										</span>
+										<span class="block amenity_summary align-top">
+											<b>Parking:</b>&nbsp;
+											<span class="inline align-top">
+													30 ft<span class="interesting" style="font-size:16px;">&nbsp;max</span><br>Paved<br>Back In
+											</span>
+											<span style="display:block;color:#470000;"><br>30' Max Combined Vehicle Length</span><br>
+													<img src="/assets/images/ico_drive_backIn.png" style="vertical-align:top;border: 0;width:40px;" alt="RV Parking: Back In" title="RV Parking: Back In">&nbsp;Back&nbsp;In
+											
+										</span>
+								
+							</div>
+			
+							</div>	
+					</div>		
+								
+					<br clear="both">
+				
+			
+					<!--end each mapcard -->
+
+	
+
+						<div id="card_item_231" class="inline row card-col ui-widget-content"data-id="231" data-park_area_idno="2779844">
+							<div class="inline-block">
+								<div class="card-col-img thumb-div"  data-id="231" style="position:relative;display:inline-block;text-align:center;padding-top:4px;padding-right:6px;" data-lat="37.32759323708276" data-lng="-121.71580781962912" >
+											<a href='/large_photo.asp?photo=w_576,h_432/14440/site/231/u9grno6ebu3avllmxhzt'   class='thumbnailLink'>
+												<span style="display:block;width:100%;height:100%;clip-path: inset(0px 0px 0px 0 round 14px);">
+														<img src='https://res.cloudinary.com/art-street-interactive-inc/image/upload/c_limit,f_auto,w_500,h_500/14440/site/231/u9grno6ebu3avllmxhzt' 
+														class='thumbnail' 
+														data-photo_file_name='snell 31.3.JPG' 
+														id='thumbnail_231' 
+														alt="Site Photo" >
+												</span>
+											</a>
+
+											<button type='submit'
+											name='item_idno'
+											value='231'
+											class="MedBtn AlphaBtn"
+											data-actiontype="camping"
+											data-site="site"
+											data-siteidno="231"
+											data-parent_idno="6"
+											data-usetype="camping"
+											style="margin:0px;width:100%;" >
+											Reserve
+											</button>
+
+
+											<div class="desktopDetailsBtn" style="">
+												<div class="reservation-helper-text"></div>
+											</div>
+											
+								</div>
+
+								<div class="siteNameStats  panto-coordinates"
+										style="max-width:350px;color:#006282;display:inline-block;font-weight:bold;margin-top:6px;padding-left:12px;white-space:normal;"
+										data-id="231"
+										data-lat="37.32759323708276"
+										data-lng="-121.71580781962912" >
+										<span class="block ghost_title_lg" style="max-width:350px;white-space:normal;"> 
+												Site:&nbsp; 27<span class='ghost_title_med' style='display:block;'>Joseph Grant Park</span>
+										</span>
+										<span class="ghost_title_med" style="display:block;">	
+													
+															<div>Max People:&nbsp;8</div>
+													
+													Use Fee:&nbsp;$41.00
+													<span class="minor_info">(other fees & taxes may apply)</span>
+													Camping - Tent
+													
+										</span>
+								</div>	
+								
+							</div>	
+							<div class="inline-block  panto-coordinates" style="white-space:nowrap;padding-top:14px;color:#006B8F;" data-id="231" data-lat="37.32759323708276" data-lng="-121.71580781962912" >
+									<div class=" columns_two" style="display:inline-block;vertical-align:top;margin-right:18px;min-width:168px;text-align:left;" data-id="231">
+					<ul class="amenity_summary">
+						
+									<li  >Parking Length 30 ft</span>
+						
+									<li  >Campfire</span>
+						
+									<li  >BBQ</span>
+						
+									<li  >Picnic Table</span>
+						
+									<li  >Water </span>
+						
+									<li  >Two (2) Pets Allowed</span>
+						
+									<li  > Max Vehicles: 2</span>
+						
+									<li  >Tents Allowed</span>
+						</ul></div>
+	           	<div style="margin-top:8px;display:inline-block;vertical-align:top;">
+				
+										<span class="block amenity_summary align-top">
+											<b>Site Type:</b>&nbsp;Camping - Tent
+										</span>
+										<span class="block amenity_summary align-top">
+											<b>Parking:</b>&nbsp;
+											<span class="inline align-top">
+													30 ft<span class="interesting" style="font-size:16px;">&nbsp;max</span><br>Dirt<br>Pull Through
+											</span>
+											<span style="display:block;color:#470000;"><br>30' Max Combined Vehicle Length</span><br>
+													<img src="/assets/images/ico_drive_pullThru.png" style="vertical-align:top;border: 0;width:40px;" alt="RV Parking: Pul Through" title="RV Parking: Pull Through">&nbsp;Pull&nbsp;Through
+											
+										</span>
+								
+							</div>
+			
+							</div>	
+					</div>		
+								
+					<br clear="both">
+				
+			
+					<!--end each mapcard -->
+
+	
+
+						<div id="card_item_234" class="inline row card-col ui-widget-content"data-id="234" data-park_area_idno="2779844">
+							<div class="inline-block">
+								<div class="card-col-img thumb-div"  data-id="234" style="position:relative;display:inline-block;text-align:center;padding-top:4px;padding-right:6px;" data-lat="37.32704082868428" data-lng="-121.71568712022345" >
+											<a href='/large_photo.asp?photo=w_576,h_432/14440/site/234/ujlhjjdm3klmtdskr2zv'   class='thumbnailLink'>
+												<span style="display:block;width:100%;height:100%;clip-path: inset(0px 0px 0px 0 round 14px);">
+														<img src='https://res.cloudinary.com/art-street-interactive-inc/image/upload/c_limit,f_auto,w_500,h_500/14440/site/234/ujlhjjdm3klmtdskr2zv' 
+														class='thumbnail' 
+														data-photo_file_name='snell 34.3.JPG' 
+														id='thumbnail_234' 
+														alt="Site Photo" >
+												</span>
+											</a>
+
+											<button type='submit'
+											name='item_idno'
+											value='234'
+											class="MedBtn AlphaBtn"
+											data-actiontype="camping"
+											data-site="site"
+											data-siteidno="234"
+											data-parent_idno="6"
+											data-usetype="camping"
+											style="margin:0px;width:100%;" >
+											Reserve
+											</button>
+
+
+											<div class="desktopDetailsBtn" style="">
+												<div class="reservation-helper-text"></div>
+											</div>
+											
+								</div>
+
+								<div class="siteNameStats  panto-coordinates"
+										style="max-width:350px;color:#006282;display:inline-block;font-weight:bold;margin-top:6px;padding-left:12px;white-space:normal;"
+										data-id="234"
+										data-lat="37.32704082868428"
+										data-lng="-121.71568712022345" >
+										<span class="block ghost_title_lg" style="max-width:350px;white-space:normal;"> 
+												Site:&nbsp; 30<span class='ghost_title_med' style='display:block;'>Joseph Grant Park</span>
+										</span>
+										<span class="ghost_title_med" style="display:block;">	
+													
+															<div>Max People:&nbsp;8</div>
+													
+													Use Fee:&nbsp;$41.00
+													<span class="minor_info">(other fees & taxes may apply)</span>
+													Camping - Tent
+													
+										</span>
+								</div>	
+								
+							</div>	
+							<div class="inline-block  panto-coordinates" style="white-space:nowrap;padding-top:14px;color:#006B8F;" data-id="234" data-lat="37.32704082868428" data-lng="-121.71568712022345" >
+									<div class=" columns_two" style="display:inline-block;vertical-align:top;margin-right:18px;min-width:168px;text-align:left;" data-id="234">
+					<ul class="amenity_summary">
+						
+									<li  >Parking Length 30 ft</span>
+						
+									<li  >Campfire</span>
+						
+									<li  >BBQ</span>
+						
+									<li  >Picnic Table</span>
+						
+									<li  >Water </span>
+						
+									<li  >Two (2) Pets Allowed</span>
+						
+									<li  > Max Vehicles: 2</span>
+						
+									<li  >Tents Allowed</span>
+						</ul></div>
+	           	<div style="margin-top:8px;display:inline-block;vertical-align:top;">
+				
+										<span class="block amenity_summary align-top">
+											<b>Site Type:</b>&nbsp;Camping - Tent
+										</span>
+										<span class="block amenity_summary align-top">
+											<b>Parking:</b>&nbsp;
+											<span class="inline align-top">
+													30 ft<span class="interesting" style="font-size:16px;">&nbsp;max</span><br>Dirt<br>Pull Through
+											</span>
+											<span style="display:block;color:#470000;"><br>30' Max Combined Vehicle Length</span><br>
+													<img src="/assets/images/ico_drive_pullThru.png" style="vertical-align:top;border: 0;width:40px;" alt="RV Parking: Pul Through" title="RV Parking: Pull Through">&nbsp;Pull&nbsp;Through
+											
+										</span>
+								
+							</div>
+			
+							</div>	
+					</div>		
+								
+					<br clear="both">
+				
+			
+					<!--end each mapcard -->
+
+	
+
+						<div id="card_item_230" class="inline row card-col ui-widget-content"data-id="230" data-park_area_idno="2779844">
+							<div class="inline-block">
+								<div class="card-col-img thumb-div"  data-id="230" style="position:relative;display:inline-block;text-align:center;padding-top:4px;padding-right:6px;" data-lat="37.32744820361069" data-lng="-121.71507021215002" >
+											<a href='/large_photo.asp?photo=w_576,h_432/14440/site/230/dthzuyf2zhzbtx1jx0b5'   class='thumbnailLink'>
+												<span style="display:block;width:100%;height:100%;clip-path: inset(0px 0px 0px 0 round 14px);">
+														<img src='https://res.cloudinary.com/art-street-interactive-inc/image/upload/c_limit,f_auto,w_500,h_500/14440/site/230/dthzuyf2zhzbtx1jx0b5' 
+														class='thumbnail' 
+														data-photo_file_name='snell 30.3.JPG' 
+														id='thumbnail_230' 
+														alt="Site Photo" >
+												</span>
+											</a>
+
+											<button type='submit'
+											name='item_idno'
+											value='230'
+											class="MedBtn AlphaBtn"
+											data-actiontype="camping"
+											data-site="site"
+											data-siteidno="230"
+											data-parent_idno="6"
+											data-usetype="camping"
+											style="margin:0px;width:100%;" >
+											Reserve
+											</button>
+
+
+											<div class="desktopDetailsBtn" style="">
+												<div class="reservation-helper-text"></div>
+											</div>
+											
+								</div>
+
+								<div class="siteNameStats  panto-coordinates"
+										style="max-width:350px;color:#006282;display:inline-block;font-weight:bold;margin-top:6px;padding-left:12px;white-space:normal;"
+										data-id="230"
+										data-lat="37.32744820361069"
+										data-lng="-121.71507021215002" >
+										<span class="block ghost_title_lg" style="max-width:350px;white-space:normal;"> 
+												Site:&nbsp; 37<span class='ghost_title_med' style='display:block;'>Joseph Grant Park</span>
+										</span>
+										<span class="ghost_title_med" style="display:block;">	
+													
+															<div>Max People:&nbsp;8</div>
+													
+													Use Fee:&nbsp;$41.00
+													<span class="minor_info">(other fees & taxes may apply)</span>
+													Camping - Tent
+													
+										</span>
+								</div>	
+								
+							</div>	
+							<div class="inline-block  panto-coordinates" style="white-space:nowrap;padding-top:14px;color:#006B8F;" data-id="230" data-lat="37.32744820361069" data-lng="-121.71507021215002" >
+									<div class=" columns_two" style="display:inline-block;vertical-align:top;margin-right:18px;min-width:168px;text-align:left;" data-id="230">
+					<ul class="amenity_summary">
+						
+									<li  >Campfire</span>
+						
+									<li  >BBQ</span>
+						
+									<li  >Picnic Table</span>
+						
+									<li  >Water </span>
+						
+									<li  >Two (2) Pets Allowed</span>
+						
+									<li  > Max Vehicles: 2</span>
+						
+									<li  >Tents Allowed</span>
+						</ul></div>
+	           	<div style="margin-top:8px;display:inline-block;vertical-align:top;">
+				
+										<span class="block amenity_summary align-top">
+											<b>Site Type:</b>&nbsp;Camping - Tent
+										</span>
+										<span class="block amenity_summary align-top">
+											<b>Parking:</b>&nbsp;
+											<span class="inline align-top">
+													Dirt<br>Back In
+											</span>
+											
+													<img src="/assets/images/ico_drive_backIn.png" style="vertical-align:top;border: 0;width:40px;" alt="RV Parking: Back In" title="RV Parking: Back In">&nbsp;Back&nbsp;In
+											
+										</span>
+								
+							</div>
+			
+							</div>	
+					</div>		
+								
+					<br clear="both">
+				
+			
+					<!--end each mapcard -->
+
+	
+
+						<div id="card_item_241" class="inline row card-col ui-widget-content"data-id="241" data-park_area_idno="2779844">
+							<div class="inline-block">
+								<div class="card-col-img thumb-div"  data-id="241" style="position:relative;display:inline-block;text-align:center;padding-top:4px;padding-right:6px;" data-lat="37.33451289356592" data-lng="-121.71744476654521" >
+											<a href='/large_photo.asp?photo=w_576,h_432/14440/site/241/ddgnupoxlkzo8q14tn35'   class='thumbnailLink'>
+												<span style="display:block;width:100%;height:100%;clip-path: inset(0px 0px 0px 0 round 14px);">
+														<img src='https://res.cloudinary.com/art-street-interactive-inc/image/upload/c_limit,f_auto,w_500,h_500/14440/site/241/ddgnupoxlkzo8q14tn35' 
+														class='thumbnail' 
+														data-photo_file_name='1 HC 1.JPG' 
+														id='thumbnail_241' 
+														alt="Site Photo" >
+												</span>
+											</a>
+
+											<button type='submit'
+											name='item_idno'
+											value='241'
+											class="MedBtn AlphaBtn"
+											data-actiontype="camping"
+											data-site="site"
+											data-siteidno="241"
+											data-parent_idno="6"
+											data-usetype="camping"
+											style="margin:0px;width:100%;" >
+											Reserve
+											</button>
+
+
+											<div class="desktopDetailsBtn" style="">
+												<div class="reservation-helper-text"></div>
+											</div>
+											
+								</div>
+
+								<div class="siteNameStats  panto-coordinates"
+										style="max-width:350px;color:#006282;display:inline-block;font-weight:bold;margin-top:6px;padding-left:12px;white-space:normal;"
+										data-id="241"
+										data-lat="37.33451289356592"
+										data-lng="-121.71744476654521" >
+										<span class="block ghost_title_lg" style="max-width:350px;white-space:normal;"> 
+												#1-Horse Camp Only*<span class='ghost_title_med' style='display:block;'>Joseph Grant Park</span>
+										</span>
+										<span class="ghost_title_med" style="display:block;">	
+													
+															<div>Max People:&nbsp;8</div>
+													
+													Use Fee:&nbsp;$41.00
+													<span class="minor_info">(other fees & taxes may apply)</span>
+													Camping - Tent
+													
+										</span>
+								</div>	
+								
+							</div>	
+							<div class="inline-block  panto-coordinates" style="white-space:nowrap;padding-top:14px;color:#006B8F;" data-id="241" data-lat="37.33451289356592" data-lng="-121.71744476654521" >
+									<div class=" columns_two" style="display:inline-block;vertical-align:top;margin-right:18px;min-width:168px;text-align:left;" data-id="241">
+					<ul class="amenity_summary">
+						
+									<li  >Two (2) Pets Allowed</span>
+						
+									<li  > Max Vehicles: 2</span>
+						
+									<li  >Tents Allowed</span>
+						</ul></div>
+	           	<div style="margin-top:8px;display:inline-block;vertical-align:top;">
+				
+										<span class="block amenity_summary align-top">
+											<b>Site Type:</b>&nbsp;Camping - Tent
+										</span>
+										<span class="block amenity_summary align-top">
+											<b>Parking:</b>&nbsp;
+											<span class="inline align-top">
+													Grass<br>Pull Through
+											</span>
+											
+													<img src="/assets/images/ico_drive_pullThru.png" style="vertical-align:top;border: 0;width:40px;" alt="RV Parking: Pul Through" title="RV Parking: Pull Through">&nbsp;Pull&nbsp;Through
+											
+										</span>
+								
+							</div>
+			
+							</div>	
+					</div>		
+								
+					<br clear="both">
+				
+			
+					<!--end each mapcard -->
+
+	
+
+						<div id="card_item_242" class="inline row card-col ui-widget-content"data-id="242" data-park_area_idno="2779844">
+							<div class="inline-block">
+								<div class="card-col-img thumb-div"  data-id="242" style="position:relative;display:inline-block;text-align:center;padding-top:4px;padding-right:6px;" data-lat="37.33480293295447" data-lng="-121.71739380457393" >
+											<a href='/large_photo.asp?photo=w_576,h_432/14440/site/242/l0hhrs8puxqi46ckzsgo'   class='thumbnailLink'>
+												<span style="display:block;width:100%;height:100%;clip-path: inset(0px 0px 0px 0 round 14px);">
+														<img src='https://res.cloudinary.com/art-street-interactive-inc/image/upload/c_limit,f_auto,w_500,h_500/14440/site/242/l0hhrs8puxqi46ckzsgo' 
+														class='thumbnail' 
+														data-photo_file_name='2 HC 1.JPG' 
+														id='thumbnail_242' 
+														alt="Site Photo" >
+												</span>
+											</a>
+
+											<button type='submit'
+											name='item_idno'
+											value='242'
+											class="MedBtn AlphaBtn"
+											data-actiontype="camping"
+											data-site="site"
+											data-siteidno="242"
+											data-parent_idno="6"
+											data-usetype="camping"
+											style="margin:0px;width:100%;" >
+											Reserve
+											</button>
+
+
+											<div class="desktopDetailsBtn" style="">
+												<div class="reservation-helper-text"></div>
+											</div>
+											
+								</div>
+
+								<div class="siteNameStats  panto-coordinates"
+										style="max-width:350px;color:#006282;display:inline-block;font-weight:bold;margin-top:6px;padding-left:12px;white-space:normal;"
+										data-id="242"
+										data-lat="37.33480293295447"
+										data-lng="-121.71739380457393" >
+										<span class="block ghost_title_lg" style="max-width:350px;white-space:normal;"> 
+												#2-Horse Camp Only*<span class='ghost_title_med' style='display:block;'>Joseph Grant Park</span>
+										</span>
+										<span class="ghost_title_med" style="display:block;">	
+													
+															<div>Max People:&nbsp;8</div>
+													
+													Use Fee:&nbsp;$41.00
+													<span class="minor_info">(other fees & taxes may apply)</span>
+													Camping - Tent
+													
+										</span>
+								</div>	
+								
+							</div>	
+							<div class="inline-block  panto-coordinates" style="white-space:nowrap;padding-top:14px;color:#006B8F;" data-id="242" data-lat="37.33480293295447" data-lng="-121.71739380457393" >
+									<div class=" columns_two" style="display:inline-block;vertical-align:top;margin-right:18px;min-width:168px;text-align:left;" data-id="242">
+					<ul class="amenity_summary">
+						
+									<li  >Two (2) Pets Allowed</span>
+						
+									<li  > Max Vehicles: 2</span>
+						
+									<li  >Tents Allowed</span>
+						</ul></div>
+	           	<div style="margin-top:8px;display:inline-block;vertical-align:top;">
+				
+										<span class="block amenity_summary align-top">
+											<b>Site Type:</b>&nbsp;Camping - Tent
+										</span>
+										<span class="block amenity_summary align-top">
+											<b>Parking:</b>&nbsp;
+											<span class="inline align-top">
+													Grass<br>Pull Through
+											</span>
+											
+													<img src="/assets/images/ico_drive_pullThru.png" style="vertical-align:top;border: 0;width:40px;" alt="RV Parking: Pul Through" title="RV Parking: Pull Through">&nbsp;Pull&nbsp;Through
+											
+										</span>
+								
+							</div>
+			
+							</div>	
+					</div>		
+								
+					<br clear="both">
+				
+			
+					<!--end each mapcard -->
+
+	
+
+						<div id="card_item_244" class="inline row card-col ui-widget-content"data-id="244" data-park_area_idno="2779844">
+							<div class="inline-block">
+								<div class="card-col-img thumb-div"  data-id="244" style="position:relative;display:inline-block;text-align:center;padding-top:4px;padding-right:6px;" data-lat="37.33496074803368" data-lng="-121.71736161806575" >
+											<a href='/large_photo.asp?photo=w_576,h_432/14440/site/244/jiamlg9szg3dnxwinwue'   class='thumbnailLink'>
+												<span style="display:block;width:100%;height:100%;clip-path: inset(0px 0px 0px 0 round 14px);">
+														<img src='https://res.cloudinary.com/art-street-interactive-inc/image/upload/c_limit,f_auto,w_500,h_500/14440/site/244/jiamlg9szg3dnxwinwue' 
+														class='thumbnail' 
+														data-photo_file_name='3 HC 1.JPG' 
+														id='thumbnail_244' 
+														alt="Site Photo" >
+												</span>
+											</a>
+
+											<button type='submit'
+											name='item_idno'
+											value='244'
+											class="MedBtn AlphaBtn"
+											data-actiontype="camping"
+											data-site="site"
+											data-siteidno="244"
+											data-parent_idno="6"
+											data-usetype="camping"
+											style="margin:0px;width:100%;" >
+											Reserve
+											</button>
+
+
+											<div class="desktopDetailsBtn" style="">
+												<div class="reservation-helper-text"></div>
+											</div>
+											
+								</div>
+
+								<div class="siteNameStats  panto-coordinates"
+										style="max-width:350px;color:#006282;display:inline-block;font-weight:bold;margin-top:6px;padding-left:12px;white-space:normal;"
+										data-id="244"
+										data-lat="37.33496074803368"
+										data-lng="-121.71736161806575" >
+										<span class="block ghost_title_lg" style="max-width:350px;white-space:normal;"> 
+												#3-Horse Camp Only*<span class='ghost_title_med' style='display:block;'>Joseph Grant Park</span>
+										</span>
+										<span class="ghost_title_med" style="display:block;">	
+													
+															<div>Max People:&nbsp;8</div>
+													
+													Use Fee:&nbsp;$41.00
+													<span class="minor_info">(other fees & taxes may apply)</span>
+													Camping - Tent
+													
+										</span>
+								</div>	
+								
+							</div>	
+							<div class="inline-block  panto-coordinates" style="white-space:nowrap;padding-top:14px;color:#006B8F;" data-id="244" data-lat="37.33496074803368" data-lng="-121.71736161806575" >
+									<div class=" columns_two" style="display:inline-block;vertical-align:top;margin-right:18px;min-width:168px;text-align:left;" data-id="244">
+					<ul class="amenity_summary">
+						
+									<li  >Two (2) Pets Allowed</span>
+						
+									<li  > Max Vehicles: 2</span>
+						
+									<li  >Tents Allowed</span>
+						</ul></div>
+	           	<div style="margin-top:8px;display:inline-block;vertical-align:top;">
+				
+										<span class="block amenity_summary align-top">
+											<b>Site Type:</b>&nbsp;Camping - Tent
+										</span>
+										<span class="block amenity_summary align-top">
+											<b>Parking:</b>&nbsp;
+											<span class="inline align-top">
+													Grass<br>Pull Through
+											</span>
+											
+													<img src="/assets/images/ico_drive_pullThru.png" style="vertical-align:top;border: 0;width:40px;" alt="RV Parking: Pul Through" title="RV Parking: Pull Through">&nbsp;Pull&nbsp;Through
+											
+										</span>
+								
+							</div>
+			
+							</div>	
+					</div>		
+								
+					<br clear="both">
+				
+			
+					<!--end each mapcard -->
+
+	
+
+						<div id="card_item_245" class="inline row card-col ui-widget-content"data-id="245" data-park_area_idno="2779844">
+							<div class="inline-block">
+								<div class="card-col-img thumb-div"  data-id="245" style="position:relative;display:inline-block;text-align:center;padding-top:4px;padding-right:6px;" data-lat="37.335105767003306" data-lng="-121.7172972450494" >
+											<a href='/large_photo.asp?photo=w_576,h_432/14440/site/245/k4laosx54nwrfyh4wa6g'   class='thumbnailLink'>
+												<span style="display:block;width:100%;height:100%;clip-path: inset(0px 0px 0px 0 round 14px);">
+														<img src='https://res.cloudinary.com/art-street-interactive-inc/image/upload/c_limit,f_auto,w_500,h_500/14440/site/245/k4laosx54nwrfyh4wa6g' 
+														class='thumbnail' 
+														data-photo_file_name='4 HC 1.JPG' 
+														id='thumbnail_245' 
+														alt="Site Photo" >
+												</span>
+											</a>
+
+											<button type='submit'
+											name='item_idno'
+											value='245'
+											class="MedBtn AlphaBtn"
+											data-actiontype="camping"
+											data-site="site"
+											data-siteidno="245"
+											data-parent_idno="6"
+											data-usetype="camping"
+											style="margin:0px;width:100%;" >
+											Reserve
+											</button>
+
+
+											<div class="desktopDetailsBtn" style="">
+												<div class="reservation-helper-text"></div>
+											</div>
+											
+								</div>
+
+								<div class="siteNameStats  panto-coordinates"
+										style="max-width:350px;color:#006282;display:inline-block;font-weight:bold;margin-top:6px;padding-left:12px;white-space:normal;"
+										data-id="245"
+										data-lat="37.335105767003306"
+										data-lng="-121.7172972450494" >
+										<span class="block ghost_title_lg" style="max-width:350px;white-space:normal;"> 
+												#4-Horse Camp Only*<span class='ghost_title_med' style='display:block;'>Joseph Grant Park</span>
+										</span>
+										<span class="ghost_title_med" style="display:block;">	
+													
+															<div>Max People:&nbsp;8</div>
+													
+													Use Fee:&nbsp;$41.00
+													<span class="minor_info">(other fees & taxes may apply)</span>
+													Camping - Tent
+													
+										</span>
+								</div>	
+								
+							</div>	
+							<div class="inline-block  panto-coordinates" style="white-space:nowrap;padding-top:14px;color:#006B8F;" data-id="245" data-lat="37.335105767003306" data-lng="-121.7172972450494" >
+									<div class=" columns_two" style="display:inline-block;vertical-align:top;margin-right:18px;min-width:168px;text-align:left;" data-id="245">
+					<ul class="amenity_summary">
+						
+									<li  >Two (2) Pets Allowed</span>
+						
+									<li  > Max Vehicles: 2</span>
+						
+									<li  >Tents Allowed</span>
+						</ul></div>
+	           	<div style="margin-top:8px;display:inline-block;vertical-align:top;">
+				
+										<span class="block amenity_summary align-top">
+											<b>Site Type:</b>&nbsp;Camping - Tent
+										</span>
+										<span class="block amenity_summary align-top">
+											<b>Parking:</b>&nbsp;
+											<span class="inline align-top">
+													Grass<br>Pull Through
+											</span>
+											
+													<img src="/assets/images/ico_drive_pullThru.png" style="vertical-align:top;border: 0;width:40px;" alt="RV Parking: Pul Through" title="RV Parking: Pull Through">&nbsp;Pull&nbsp;Through
+											
+										</span>
+								
+							</div>
+			
+							</div>	
+					</div>		
+								
+					<br clear="both">
+				
+			
+					<!--end each mapcard -->
+
+	
+
+						<div id="card_item_246" class="inline row card-col ui-widget-content"data-id="246" data-park_area_idno="2779844">
+							<div class="inline-block">
+								<div class="card-col-img thumb-div"  data-id="246" style="position:relative;display:inline-block;text-align:center;padding-top:4px;padding-right:6px;" data-lat="37.33458753616263" data-lng="-121.71792219974986" >
+											<a href='/large_photo.asp?photo=w_576,h_432/14440/site/246/x7jn5suibf3eizduubpf'   class='thumbnailLink'>
+												<span style="display:block;width:100%;height:100%;clip-path: inset(0px 0px 0px 0 round 14px);">
+														<img src='https://res.cloudinary.com/art-street-interactive-inc/image/upload/c_limit,f_auto,w_500,h_500/14440/site/246/x7jn5suibf3eizduubpf' 
+														class='thumbnail' 
+														data-photo_file_name='5 HC 1.JPG' 
+														id='thumbnail_246' 
+														alt="Site Photo" >
+												</span>
+											</a>
+
+											<button type='submit'
+											name='item_idno'
+											value='246'
+											class="MedBtn AlphaBtn"
+											data-actiontype="camping"
+											data-site="site"
+											data-siteidno="246"
+											data-parent_idno="6"
+											data-usetype="camping"
+											style="margin:0px;width:100%;" >
+											Reserve
+											</button>
+
+
+											<div class="desktopDetailsBtn" style="">
+												<div class="reservation-helper-text"></div>
+											</div>
+											
+								</div>
+
+								<div class="siteNameStats  panto-coordinates"
+										style="max-width:350px;color:#006282;display:inline-block;font-weight:bold;margin-top:6px;padding-left:12px;white-space:normal;"
+										data-id="246"
+										data-lat="37.33458753616263"
+										data-lng="-121.71792219974986" >
+										<span class="block ghost_title_lg" style="max-width:350px;white-space:normal;"> 
+												#5-Horse Camp Only*<span class='ghost_title_med' style='display:block;'>Joseph Grant Park</span>
+										</span>
+										<span class="ghost_title_med" style="display:block;">	
+													
+															<div>Max People:&nbsp;8</div>
+													
+													Use Fee:&nbsp;$41.00
+													<span class="minor_info">(other fees & taxes may apply)</span>
+													Camping - Tent
+													
+										</span>
+								</div>	
+								
+							</div>	
+							<div class="inline-block  panto-coordinates" style="white-space:nowrap;padding-top:14px;color:#006B8F;" data-id="246" data-lat="37.33458753616263" data-lng="-121.71792219974986" >
+									<div class=" columns_two" style="display:inline-block;vertical-align:top;margin-right:18px;min-width:168px;text-align:left;" data-id="246">
+					<ul class="amenity_summary">
+						
+									<li  >Two (2) Pets Allowed</span>
+						
+									<li  > Max Vehicles: 2</span>
+						
+									<li  >Tents Allowed</span>
+						</ul></div>
+	           	<div style="margin-top:8px;display:inline-block;vertical-align:top;">
+				
+										<span class="block amenity_summary align-top">
+											<b>Site Type:</b>&nbsp;Camping - Tent
+										</span>
+										<span class="block amenity_summary align-top">
+											<b>Parking:</b>&nbsp;
+											<span class="inline align-top">
+													Grass<br>Pull Through
+											</span>
+											
+													<img src="/assets/images/ico_drive_pullThru.png" style="vertical-align:top;border: 0;width:40px;" alt="RV Parking: Pul Through" title="RV Parking: Pull Through">&nbsp;Pull&nbsp;Through
+											
+										</span>
+								
+							</div>
+			
+							</div>	
+					</div>		
+								
+					<br clear="both">
+				
+			
+					<!--end each mapcard -->
+
+	
+
+						<div id="card_item_247" class="inline row card-col ui-widget-content"data-id="247" data-park_area_idno="2779844">
+							<div class="inline-block">
+								<div class="card-col-img thumb-div"  data-id="247" style="position:relative;display:inline-block;text-align:center;padding-top:4px;padding-right:6px;" data-lat="37.334849850985606" data-lng="-121.71784173347942" >
+											<a href='/large_photo.asp?photo=w_576,h_432/14440/site/247/r7xyjorhyjgry0y64dqx'   class='thumbnailLink'>
+												<span style="display:block;width:100%;height:100%;clip-path: inset(0px 0px 0px 0 round 14px);">
+														<img src='https://res.cloudinary.com/art-street-interactive-inc/image/upload/c_limit,f_auto,w_500,h_500/14440/site/247/r7xyjorhyjgry0y64dqx' 
+														class='thumbnail' 
+														data-photo_file_name='6 HC 1.JPG' 
+														id='thumbnail_247' 
+														alt="Site Photo" >
+												</span>
+											</a>
+
+											<button type='submit'
+											name='item_idno'
+											value='247'
+											class="MedBtn AlphaBtn"
+											data-actiontype="camping"
+											data-site="site"
+											data-siteidno="247"
+											data-parent_idno="6"
+											data-usetype="camping"
+											style="margin:0px;width:100%;" >
+											Reserve
+											</button>
+
+
+											<div class="desktopDetailsBtn" style="">
+												<div class="reservation-helper-text"></div>
+											</div>
+											
+								</div>
+
+								<div class="siteNameStats  panto-coordinates"
+										style="max-width:350px;color:#006282;display:inline-block;font-weight:bold;margin-top:6px;padding-left:12px;white-space:normal;"
+										data-id="247"
+										data-lat="37.334849850985606"
+										data-lng="-121.71784173347942" >
+										<span class="block ghost_title_lg" style="max-width:350px;white-space:normal;"> 
+												#6-Horse Camp Only*<span class='ghost_title_med' style='display:block;'>Joseph Grant Park</span>
+										</span>
+										<span class="ghost_title_med" style="display:block;">	
+													
+															<div>Max People:&nbsp;8</div>
+													
+													Use Fee:&nbsp;$41.00
+													<span class="minor_info">(other fees & taxes may apply)</span>
+													Camping - Tent
+													
+										</span>
+								</div>	
+								
+							</div>	
+							<div class="inline-block  panto-coordinates" style="white-space:nowrap;padding-top:14px;color:#006B8F;" data-id="247" data-lat="37.334849850985606" data-lng="-121.71784173347942" >
+									<div class=" columns_two" style="display:inline-block;vertical-align:top;margin-right:18px;min-width:168px;text-align:left;" data-id="247">
+					<ul class="amenity_summary">
+						
+									<li  >Two (2) Pets Allowed</span>
+						
+									<li  > Max Vehicles: 2</span>
+						
+									<li  >Tents Allowed</span>
+						</ul></div>
+	           	<div style="margin-top:8px;display:inline-block;vertical-align:top;">
+				
+										<span class="block amenity_summary align-top">
+											<b>Site Type:</b>&nbsp;Camping - Tent
+										</span>
+										<span class="block amenity_summary align-top">
+											<b>Parking:</b>&nbsp;
+											<span class="inline align-top">
+													Grass<br>Pull Through
+											</span>
+											
+													<img src="/assets/images/ico_drive_pullThru.png" style="vertical-align:top;border: 0;width:40px;" alt="RV Parking: Pul Through" title="RV Parking: Pull Through">&nbsp;Pull&nbsp;Through
+											
+										</span>
+								
+							</div>
+			
+							</div>	
+					</div>		
+								
+					<br clear="both">
+				
+			
+					<!--end each mapcard -->
+
+	
+
+						<div id="card_item_248" class="inline row card-col ui-widget-content"data-id="248" data-park_area_idno="2779844">
+							<div class="inline-block">
+								<div class="card-col-img thumb-div"  data-id="248" style="position:relative;display:inline-block;text-align:center;padding-top:4px;padding-right:6px;" data-lat="37.33504818597533" data-lng="-121.7177854070901" >
+											<a href='/large_photo.asp?photo=w_576,h_432/14440/site/248/yenfy5kwk8rppeosc3rx'   class='thumbnailLink'>
+												<span style="display:block;width:100%;height:100%;clip-path: inset(0px 0px 0px 0 round 14px);">
+														<img src='https://res.cloudinary.com/art-street-interactive-inc/image/upload/c_limit,f_auto,w_500,h_500/14440/site/248/yenfy5kwk8rppeosc3rx' 
+														class='thumbnail' 
+														data-photo_file_name='7 HC 1.JPG' 
+														id='thumbnail_248' 
+														alt="Site Photo" >
+												</span>
+											</a>
+
+											<button type='submit'
+											name='item_idno'
+											value='248'
+											class="MedBtn AlphaBtn"
+											data-actiontype="camping"
+											data-site="site"
+											data-siteidno="248"
+											data-parent_idno="6"
+											data-usetype="camping"
+											style="margin:0px;width:100%;" >
+											Reserve
+											</button>
+
+
+											<div class="desktopDetailsBtn" style="">
+												<div class="reservation-helper-text"></div>
+											</div>
+											
+								</div>
+
+								<div class="siteNameStats  panto-coordinates"
+										style="max-width:350px;color:#006282;display:inline-block;font-weight:bold;margin-top:6px;padding-left:12px;white-space:normal;"
+										data-id="248"
+										data-lat="37.33504818597533"
+										data-lng="-121.7177854070901" >
+										<span class="block ghost_title_lg" style="max-width:350px;white-space:normal;"> 
+												#7-Horse Camp Only*<span class='ghost_title_med' style='display:block;'>Joseph Grant Park</span>
+										</span>
+										<span class="ghost_title_med" style="display:block;">	
+													
+															<div>Max People:&nbsp;8</div>
+													
+													Use Fee:&nbsp;$41.00
+													<span class="minor_info">(other fees & taxes may apply)</span>
+													Camping - Tent
+													
+										</span>
+								</div>	
+								
+							</div>	
+							<div class="inline-block  panto-coordinates" style="white-space:nowrap;padding-top:14px;color:#006B8F;" data-id="248" data-lat="37.33504818597533" data-lng="-121.7177854070901" >
+									<div class=" columns_two" style="display:inline-block;vertical-align:top;margin-right:18px;min-width:168px;text-align:left;" data-id="248">
+					<ul class="amenity_summary">
+						
+									<li  >Two (2) Pets Allowed</span>
+						
+									<li  > Max Vehicles: 2</span>
+						
+									<li  >Tents Allowed</span>
+						</ul></div>
+	           	<div style="margin-top:8px;display:inline-block;vertical-align:top;">
+				
+										<span class="block amenity_summary align-top">
+											<b>Site Type:</b>&nbsp;Camping - Tent
+										</span>
+										<span class="block amenity_summary align-top">
+											<b>Parking:</b>&nbsp;
+											<span class="inline align-top">
+													Grass<br>Pull Through
+											</span>
+											
+													<img src="/assets/images/ico_drive_pullThru.png" style="vertical-align:top;border: 0;width:40px;" alt="RV Parking: Pul Through" title="RV Parking: Pull Through">&nbsp;Pull&nbsp;Through
+											
+										</span>
+								
+							</div>
+			
+							</div>	
+					</div>		
+								
+					<br clear="both">
+				
+			
+					<!--end each mapcard -->
+
+	
+
+						<div id="card_item_685884" class="inline row card-col ui-widget-content"data-id="685884" data-park_area_idno="2779844">
+							<div class="inline-block">
+								<div class="card-col-img thumb-div"  data-id="685884" style="position:relative;display:inline-block;text-align:center;padding-top:4px;padding-right:6px;" data-lat="37.34135" data-lng="-121.72234" >
+											<a href='/large_photo.asp?photo=w_576,h_432/14440/site/685884/ftmzbc9yatzwcyfblvit'   class='thumbnailLink'>
+												<span style="display:block;width:100%;height:100%;clip-path: inset(0px 0px 0px 0 round 14px);">
+														<img src='https://res.cloudinary.com/art-street-interactive-inc/image/upload/c_limit,f_auto,w_500,h_500/14440/site/685884/ftmzbc9yatzwcyfblvit' 
+														class='thumbnail' 
+														data-photo_file_name='Canada de Pala 1.JPG' 
+														id='thumbnail_685884' 
+														alt="Site Photo" >
+												</span>
+											</a>
+
+											<button type='submit'
+											name='item_idno'
+											value='685884'
+											class="MedBtn AlphaBtn"
+											data-actiontype="camping"
+											data-site="site"
+											data-siteidno="685884"
+											data-parent_idno="6"
+											data-usetype="camping"
+											style="margin:0px;width:100%;" >
+											Reserve
+											</button>
+
+
+											<div class="desktopDetailsBtn" style="">
+												<div class="reservation-helper-text"></div>
+											</div>
+											
+								</div>
+
+								<div class="siteNameStats  panto-coordinates"
+										style="max-width:350px;color:#006282;display:inline-block;font-weight:bold;margin-top:6px;padding-left:12px;white-space:normal;"
+										data-id="685884"
+										data-lat="37.34135"
+										data-lng="-121.72234" >
+										<span class="block ghost_title_lg" style="max-width:350px;white-space:normal;"> 
+												Canada de Pala Group Site<span class='ghost_title_med' style='display:block;'>Joseph Grant Park</span>
+										</span>
+										<span class="ghost_title_med" style="display:block;">	
+													
+															<div>Max People:&nbsp;150</div>
+													
+													Use Fee:&nbsp;$325.00
+													<span class="minor_info">(other fees & taxes may apply)</span>
+													Group Camping - 150 People
+													
+										</span>
+								</div>	
+								
+							</div>	
+							<div class="inline-block  panto-coordinates" style="white-space:nowrap;padding-top:14px;color:#006B8F;" data-id="685884" data-lat="37.34135" data-lng="-121.72234" >
+									<div class=" columns_two" style="display:inline-block;vertical-align:top;margin-right:18px;min-width:168px;text-align:left;" data-id="685884">
+					<ul class="amenity_summary">
+						
+									<li  >Campfire</span>
+						
+									<li  >BBQ</span>
+						
+									<li  >Shaded Picnic Table</span>
+						
+									<li  >Water </span>
+						
+									<li  >Two (2) Pets Allowed</span>
+						
+									<li  > Max Vehicles: 30</span>
+						
+									<li  >Tents Allowed</span>
+						</ul></div>
+	           	<div style="margin-top:8px;display:inline-block;vertical-align:top;">
+				
+										<span class="block amenity_summary align-top">
+											<b>Site Type:</b>&nbsp;Group Camping - 150 People
+										</span>
+										<span class="block amenity_summary align-top">
+											<b>Parking:</b>&nbsp;
+											<span class="inline align-top">
+													Paved<br>Park in Lot
+											</span>
+											
+										</span>
+								
+							</div>
+			
+							</div>	
+					</div>		
+								
+					<br clear="both">
+				
+			
+					<!--end each mapcard -->
+
+	
+
+						<div id="card_item_685883" class="inline row card-col ui-widget-content"data-id="685883" data-park_area_idno="2779844">
+							<div class="inline-block">
+								<div class="card-col-img thumb-div"  data-id="685883" style="position:relative;display:inline-block;text-align:center;padding-top:4px;padding-right:6px;" data-lat="37.33147151546675" data-lng="-121.71450389541744" >
+											<a href='/large_photo.asp?photo=w_576,h_432/14440/site/685883/hrobzn6wkntp6c4mhnt9'   class='thumbnailLink'>
+												<span style="display:block;width:100%;height:100%;clip-path: inset(0px 0px 0px 0 round 14px);">
+														<img src='https://res.cloudinary.com/art-street-interactive-inc/image/upload/c_limit,f_auto,w_500,h_500/14440/site/685883/hrobzn6wkntp6c4mhnt9' 
+														class='thumbnail' 
+														data-photo_file_name='HV Group Camp 1.JPG' 
+														id='thumbnail_685883' 
+														alt="Site Photo" >
+												</span>
+											</a>
+
+											<button type='submit'
+											name='item_idno'
+											value='685883'
+											class="MedBtn AlphaBtn"
+											data-actiontype="camping"
+											data-site="site"
+											data-siteidno="685883"
+											data-parent_idno="6"
+											data-usetype="camping"
+											style="margin:0px;width:100%;" >
+											Reserve
+											</button>
+
+
+											<div class="desktopDetailsBtn" style="">
+												<div class="reservation-helper-text"></div>
+											</div>
+											
+								</div>
+
+								<div class="siteNameStats  panto-coordinates"
+										style="max-width:350px;color:#006282;display:inline-block;font-weight:bold;margin-top:6px;padding-left:12px;white-space:normal;"
+										data-id="685883"
+										data-lat="37.33147151546675"
+										data-lng="-121.71450389541744" >
+										<span class="block ghost_title_lg" style="max-width:350px;white-space:normal;"> 
+												Hall's Valley Group Site<span class='ghost_title_med' style='display:block;'>Joseph Grant Park</span>
+										</span>
+										<span class="ghost_title_med" style="display:block;">	
+													
+															<div>Max People:&nbsp;40</div>
+													
+													Use Fee:&nbsp;$140.00
+													<span class="minor_info">(other fees & taxes may apply)</span>
+													Group Camping - 40 People
+													
+										</span>
+								</div>	
+								
+							</div>	
+							<div class="inline-block  panto-coordinates" style="white-space:nowrap;padding-top:14px;color:#006B8F;" data-id="685883" data-lat="37.33147151546675" data-lng="-121.71450389541744" >
+									<div class=" columns_two" style="display:inline-block;vertical-align:top;margin-right:18px;min-width:168px;text-align:left;" data-id="685883">
+					<ul class="amenity_summary">
+						
+									<li  >Campfire</span>
+						
+									<li  >BBQ</span>
+						
+									<li  >Picnic Table</span>
+						
+									<li  >Water </span>
+						
+									<li  >Two (2) Pets Allowed</span>
+						
+									<li  > Max Vehicles: 4</span>
+						
+									<li  >Tents Allowed</span>
+						</ul></div>
+	           	<div style="margin-top:8px;display:inline-block;vertical-align:top;">
+				
+										<span class="block amenity_summary align-top">
+											<b>Site Type:</b>&nbsp;Group Camping - 40 People
+										</span>
+										<span class="block amenity_summary align-top">
+											<b>Parking:</b>&nbsp;
+											<span class="inline align-top">
+													Paved<br>Pull In
+											</span>
+											
+													<img src="/assets/images/ico_drive_pullIn.png" style="vertical-align:top;border: 0;width:40px;" alt="RV Parking: Pull In Forward" title="RV Parking: Pull In Forward">&nbsp;Pull&nbsp;In
+											
+										</span>
+								
+							</div>
+			
+							</div>	
+					</div>		
+								
+					<br clear="both">
+				
+			
+					<!--end each mapcard -->
+
+	
+
+</div>
+<script>
+
+		$("#searchResponseMsge").html("16 Areas Found<br><span class='block size-14px' onclick='history.back()'>&lt; Back</span'");
+
+</script>	
+	
+
+
+
+
+
+
+								</form>
+			        </div><!-- end container-mapCard -->
+        
+				<span class="photoForegroundBox" style="display:block;">
+					<span style='display:block;padding:18px;'>
+						<span class='ghost_title' style='display:block;'>Joseph Grant Park</span>
+						<span style='display:block;padding:18px;'><span class='bigLeading' style='display:block;'>Joseph D. Grant County Park, the largest of Santa Clara County's regional park and recreation areas. This 10,882 acre park includes some of the County's finest open space resources, as well as rich environmental, cultural and recreational assets. The landscape is characteristic of the east foothills of the Santa Clara Valley with grasslands and majestic oak trees. As part of the park's tradition and history, cattle grazing currently takes place in some areas, and is monitored under a resource management plan. Enjoy your visit today, and return often to experience the many features of Joseph D. Grant County Park.</span></span>
+		  			</span>
+				</span>
+			<script type="text/javascript">
+$( document ).ready(function() {
+
+	$('.faq_title').click(function(){
+			var d = $(this).data("idno");
+			$('#faq_body_'+d).toggle();  
+	 });
+
+
+
+});
+</script>
+<style>
+		.faq_body A{
+			padding:4px;
+			padding-top:0px;
+			color:white !important;
+			text-decoration:underline;
+			margin-right:2px;
+			}
+			.faq_body{
+				color:white !important;
+			}
+</style>
+
+	
+       <div class="faq_container photoForegroundBox" style="display:block;text-align:left;padding-left:28px">
+					<h1>Frequently Asked Questions!</h1>
+
+					
+
+						<span class="ghost_title_med faq_title" data-idno="1623046" style="text-align:left;display:block;cursor:pointer;white-space:nowrap;">
+							<i class="fa-regular fa-circle-right" style="vertical-align:top;"></i>
+							<span style="display:inline-block;white-space:normal;max-width:80%;vertical-align:top;text-transform:capitalize">How soon can I make a reservation?</span>
+						</span>
+
+						<span class="minor_text_blue faq_body" id="faq_body_1623046" style="font-size:16px;text-align:left;display:none;font-weight:400;margin-bottom:18px;padding:40px;padding-top:0px;">
+							<table border="0" cellspacing="0" cellpadding="0">
+<tbody>
+<tr>
+<td width="120" valign="top">
+<p><span><strong><span style=" #3366ff">Picnic</span></strong></span></p>
+</td>
+<td width="180" valign="top">
+<p style="text-align: center"><strong><strong><span style=" #3366ff">Up to 6 months in advance of event date.</span></strong></strong></p>
+</td>
+<td width="228" valign="top">
+<p style="text-align: center"><strong><strong><span style=" #3366ff">No less than 1 calendar day prior to reservation date.</span></strong></strong></p>
+</td>
+</tr>
+<tr>
+<td width="120" valign="top">
+<p><span><strong><span style=" #3366ff">Camping</span></strong></span></p>
+</td>
+<td width="180" valign="top">
+<p style="text-align: center"><strong><strong><span style=" #3366ff">Up to 6 months in advance of arrival date.</span></strong></strong></p>
+</td>
+<td width="228" valign="top">
+<p style="text-align: center"><strong><strong><span style=" #3366ff">No less than 1 calendar day prior to departure date.</span></strong></strong></p>
+</td>
+</tr>
+<tr>
+<td width="120" valign="top">
+<p><span><strong><span style=" #3366ff">Wedding Ceremony or Reception</span></strong></span></p>
+</td>
+<td width="180" valign="top">
+<p style="text-align: center"><strong><strong><span style=" #3366ff">Up to 1 year in advance of event date.</span></strong></strong></p>
+</td>
+<td width="228" valign="top">
+<p style="text-align: center"><strong><strong><span style=" #3366ff">No less than 1 calendar day prior to event date.</span></strong></strong></p>
+</td>
+</tr>
+</tbody>
+</table>
+<p><strong><span style=" #3366ff">To make a wedding reservation&nbspplease contact the Reservation Office at (408) 355-2201&nbspMonday-Friday between 8:30am-12:00pm and 1:00pm-4:30pm or email us at reservations@prk.sccgov.org.</span></strong></p>
+						</span>
+
+					
+
+						<span class="ghost_title_med faq_title" data-idno="3068237" style="text-align:left;display:block;cursor:pointer;white-space:nowrap;">
+							<i class="fa-regular fa-circle-right" style="vertical-align:top;"></i>
+							<span style="display:inline-block;white-space:normal;max-width:80%;vertical-align:top;text-transform:capitalize">What is the limit on how long I can stay at a County Park campground??</span>
+						</span>
+
+						<span class="minor_text_blue faq_body" id="faq_body_3068237" style="font-size:16px;text-align:left;display:none;font-weight:400;margin-bottom:18px;padding:40px;padding-top:0px;">
+							<p><strong>The maximum stay is 14 days per park within any 45-day period. In addition, between Memorial Day and Labor Day, you may camp no more thab 14 days total at all County Parks combined.</strong></p>
+						</span>
+
+					
+
+						<span class="ghost_title_med faq_title" data-idno="967430" style="text-align:left;display:block;cursor:pointer;white-space:nowrap;">
+							<i class="fa-regular fa-circle-right" style="vertical-align:top;"></i>
+							<span style="display:inline-block;white-space:normal;max-width:80%;vertical-align:top;text-transform:capitalize">What is the cancellation/transfer policy for picnic/camping reservations? </span>
+						</span>
+
+						<span class="minor_text_blue faq_body" id="faq_body_967430" style="font-size:16px;text-align:left;display:none;font-weight:400;margin-bottom:18px;padding:40px;padding-top:0px;">
+							<table style="width: 533px" border="0" cellspacing="0" cellpadding="0">
+<tbody>
+<tr>
+<td width="269" valign="top">
+<p><strong><span style=" #3366ff">Cancellation - Over 30 days to the arrival date.</span></strong></p>
+</td>
+<td width="264" valign="top">
+<p style="padding-left: 30px"><strong><span style=" #3366ff">90% refunded of original transaction fee.</span></strong></p>
+</td>
+</tr>
+<tr>
+<td width="269" valign="top">
+<p><strong><span style=" #3366ff">Cancellation - Between 30 and 4 days to the arrival date.</span></strong></p>
+</td>
+<td width="264" valign="top">
+<p style="padding-left: 30px"><strong><span style=" #3366ff">75% refunded of original transaction fee.</span></strong></p>
+</td>
+</tr>
+<tr>
+<td width="269" valign="top">
+<p><strong><span style=" #3366ff">Cancellation - less than 4 days to the arrival date.</span></strong></p>
+</td>
+<td width="264" valign="top">
+<p style="padding-left: 30px"><strong><span style=" #3366ff">No refunds.</span></strong></p>
+</td>
+</tr>
+<tr>
+<td width="269" valign="top">
+<p><strong><span style=" #3366ff">First transfer requested more than 30 days to the   arrival date.</span></strong></p>
+</td>
+<td width="264" valign="top">
+<p style="padding-left: 30px"><strong><span style=" #3366ff">One time courtesy, no fee.</span></strong></p>
+</td>
+</tr>
+<tr>
+<td width="269" valign="top">
+<p><strong><span style=" #3366ff">Subsequent transfers requested more than 30 days to the   arrival date.</span></strong></p>
+</td>
+<td width="264" valign="top">
+<p style="padding-left: 30px"><strong><span style=" #3366ff">10% of original transaction fee.</span></strong></p>
+</td>
+</tr>
+<tr>
+<td width="269" valign="top">
+<p><strong><span style=" #3366ff">Transfers requested between 30 and 4 days to the arrival   date.</span></strong></p>
+</td>
+<td width="264" valign="top">
+<p style="padding-left: 30px"><strong><span style=" #3366ff">25% of original transaction fee.</span></strong></p>
+</td>
+</tr>
+<tr>
+<td width="269" valign="top">
+<p><strong><span style=" #3366ff">Transfer - less than 4 days to the arrival date.</span></strong></p>
+</td>
+<td width="264" valign="top">
+<p style="padding-left: 30px"><strong><span style=" #3366ff">100% of original transaction fee.</span></strong></p>
+</td>
+</tr>
+</tbody>
+</table>
+<p>&nbsp</p>
+						</span>
+
+					
+
+						<span class="ghost_title_med faq_title" data-idno="2032919" style="text-align:left;display:block;cursor:pointer;white-space:nowrap;">
+							<i class="fa-regular fa-circle-right" style="vertical-align:top;"></i>
+							<span style="display:inline-block;white-space:normal;max-width:80%;vertical-align:top;text-transform:capitalize">Where can I find my confirmation?</span>
+						</span>
+
+						<span class="minor_text_blue faq_body" id="faq_body_2032919" style="font-size:16px;text-align:left;display:none;font-weight:400;margin-bottom:18px;padding:40px;padding-top:0px;">
+							<p><strong><span style=" #3366ff"><span style="font-size: medium">After your reservation or sale is completed your confirmation will be emailed to you.</span></span></strong></p>
+<p><strong><span style=" #3366ff"><span style="font-size: medium">If you do not see it in your email inbox, check your spam/junk folder.</span></span></strong></p>
+<p><strong><span style=" #3366ff"><span style="font-size: medium">You can also select "My Account" and log in to see your confirmation and past reservations.</span></span></strong></p>
+						</span>
+
+					
+
+						<span class="ghost_title_med faq_title" data-idno="1515204" style="text-align:left;display:block;cursor:pointer;white-space:nowrap;">
+							<i class="fa-regular fa-circle-right" style="vertical-align:top;"></i>
+							<span style="display:inline-block;white-space:normal;max-width:80%;vertical-align:top;text-transform:capitalize">How can I get in contact with the Reservation office? </span>
+						</span>
+
+						<span class="minor_text_blue faq_body" id="faq_body_1515204" style="font-size:16px;text-align:left;display:none;font-weight:400;margin-bottom:18px;padding:40px;padding-top:0px;">
+							<p><strong><span style=" #3366ff">You can reach the Reservation Office, Monday-Friday from 8:30a-12:00p and 1:00p-4:00p by calling (408) 355-2201 or by emailing reservations@prk.sccgov.org.&nbsp</span></strong></p>
+						</span>
+
+					
+
+						<span class="ghost_title_med faq_title" data-idno="1841448" style="text-align:left;display:block;cursor:pointer;white-space:nowrap;">
+							<i class="fa-regular fa-circle-right" style="vertical-align:top;"></i>
+							<span style="display:inline-block;white-space:normal;max-width:80%;vertical-align:top;text-transform:capitalize">Where can I use my Gift Certificate?</span>
+						</span>
+
+						<span class="minor_text_blue faq_body" id="faq_body_1841448" style="font-size:16px;text-align:left;display:none;font-weight:400;margin-bottom:18px;padding:40px;padding-top:0px;">
+							<p><span style=" #3366ff">A Santa Clara County Parks Gift Certificate may <strong><span style="text-decoration: underline">ONLY</span></strong> be used on this website (gooutsideandplay.org), at the SCC Parks' Administration Office located at 5965 Silver Creek Valley Road. in San Jose, and at the following parks when a staff member is present at the Kiosk or Service Window,&nbsp<a href="https://parks.sccgov.org/santa-clara-county-parks/field-sports-park" target="_blank">Field Sports Park</a>, <a href="https://parks.sccgov.org/santa-clara-county-parks/vasona-lake-and-los-gatos-creek-county-parks" target="_blank">Vasona Lake Park</a>, <a href="https://parks.sccgov.org/santa-clara-county-parks/los-gatos-creek-county-park" target="_blank">Los Gatos Creek Park</a>, <a href="https://parks.sccgov.org/santa-clara-county-parks/martial-cottle-park" target="_blank">Martial Cottle Park</a>, and <a href="https://parks.sccgov.org/santa-clara-county-parks/metcalf-motorcycle-county-park" target="_blank">MetCalf Motorcycle Park</a>. Gift Certificate usage at the listed parks is subject to change.</span></p>
+<p><span style=" #3366ff">For additional information about gift certificates or to check your balance, contact the SCC Parks office at 408-355-2200, Open M-F 8AM-5PM office is closed on Holidays.</span></p>
+						</span>
+
+					
+
+						<span class="ghost_title_med faq_title" data-idno="1529453" style="text-align:left;display:block;cursor:pointer;white-space:nowrap;">
+							<i class="fa-regular fa-circle-right" style="vertical-align:top;"></i>
+							<span style="display:inline-block;white-space:normal;max-width:80%;vertical-align:top;text-transform:capitalize">I have an Annual Parking Pass. How do I get a Uvas Day Pass?  </span>
+						</span>
+
+						<span class="minor_text_blue faq_body" id="faq_body_1529453" style="font-size:16px;text-align:left;display:none;font-weight:400;margin-bottom:18px;padding:40px;padding-top:0px;">
+							<p><strong><span style=" #3366ff">If you have an Annual Parking Pass, you may purchase a Uvas Day Pass online and request a $6 refund by emailing the Reservation Office, reservations@prk.sccgov.org, with your receipt number as well as your Annual Parking Pass Number. You may also call the Reservation Office at (408) 355-2201 during business hours and provide the agent with your Annual Parking Pass number and the agent will reserve your Uvas Day Pass.&nbsp</span></strong></p>
+						</span>
+
+					
+
+						<span class="ghost_title_med faq_title" data-idno="1457228" style="text-align:left;display:block;cursor:pointer;white-space:nowrap;">
+							<i class="fa-regular fa-circle-right" style="vertical-align:top;"></i>
+							<span style="display:inline-block;white-space:normal;max-width:80%;vertical-align:top;text-transform:capitalize">My question was not listed. Where can I find more information? </span>
+						</span>
+
+						<span class="minor_text_blue faq_body" id="faq_body_1457228" style="font-size:16px;text-align:left;display:none;font-weight:400;margin-bottom:18px;padding:40px;padding-top:0px;">
+							<p><strong><span style=" #3366ff"><strong>Visit Santa Clara County's</strong>&nbsp<a title="FAQ page" href="https://parks.santaclaracounty.gov/plan-your-visit/park-rules/frequently-asked-questions" target="_blank"><strong>FAQ Page</strong></a>&nbsp<strong>or call our office at (408) 355-2200.</strong></span></strong></p>
+						</span>
+
+					
+      </div> 
+
+
+
+
+          	</div><!-- /.col -->
+
+
+      </div>
+</div>
+</div>
+
+
+<script>
+  	var timer1 = new Date('7/28/2026 10:14:32 AM'); 
+	$(document).ready(function() {
+		
+		var timer2 = new Date(); 
+		console.log("timer1",timer1), console.log("timer2",timer2)
+  	  //	if(dateDiff(timer1, timer2, "S") > 10){ alert("Sorry for the delay!\nWe are experiencing higher than normal traffic on the site at the moment..."); };
+	});
+</script>
+</div> <!-- from header orphan -->
+
+<div class="desk_content noBackground county_footer"><p style="text-align:center; padding:20px;">
+
+	<a href="https:https://parks.sccgov.org/home" target="_blank"><img src="/rare/logos/county-of-santa-clara.svg" alt="Santa Clara County Parks Admin Office" title="Santa Clara County Parks Admin Office" style="border:none;width:125px;"></a><br>
+	<br><br><br>
+	<a href="https://www.camava.com" target="_blank"><img src="/assets/images/camava_logo_sm_trans.png" width=82 height=21 border="0" title="Camava5 by Art Street Interactive"></a>
+</p> 
+</div>
+ 
+
+
+
+
+<div id="donations" class="modal" style="width:400px;margin:auto;z-index:999999 !important;" >
+			<form id="donation_form" name="donation_form" action="/reservations/Product_Cart_AddItems.asp" data-ajax="false" method="POST">
+		           <input type="hidden" name="product_idno" id="Product_idno" value="361872">
+		           <input type="hidden" name="CategoryID" id="CategoryID" value="-1">
+		           <input type="hidden" name="ITEMQTY" id="ITEMQTY" value="1">
+
+				<span class="ghost_title" style="display:block;color:#FFFFFF;margin-top:30px;font-size:48px;">Donations</span><br>
+				Use this screen to Make a donation or Add one to your online order.<br>
+
+
+				<span class="ghost_title_med" style="display:inline-block;color:#FFFFFF;">Amount of your Gift</span>
+				<br><input id="donation_amount" name="donation_amount" type="text" class="frm_manditory ghost_title_med frm_numeric" min="1" max="9999.99" required style="width:125px;font-size:28px;text-align:right" placeholder="$">
+				<span class="ghost_title" style="display:block;color:#FFFFFF;width:380px;text-align:center;margin:36px auto;padding:8px;white-space:normal;">Donate to the Parks Program of your choice!: </span>
+				<select name="benefactor_idno" id="benefactor_idno" class="BigBtn" style="margin:24px opx;">
+					
+			 <option value="0">All Programs and Parks</option> 
+	
+			<option value="1433984">
+			Almaden Quicksilver</option>
+	
+			<option value="967154">
+			Alviso Marina </option>
+	
+			<option value="1455107">
+			Anderson Lake Park</option>
+	
+			<option value="1455108">
+			Calero Park</option>
+	
+			<option value="1455109">
+			Chesbro Reservoir</option>
+	
+			<option value="1433985">
+			Chitactac Adams</option>
+	
+			<option value="1455110">
+			Coyote Creek Parkway</option>
+	
+			<option value="1455111">
+			Coyote Lake</option>
+	
+			<option value="1455112">
+			Ed Levin Park</option>
+	
+			<option value="1455113">
+			Field Sports Park</option>
+	
+			<option value="1455114">
+			Hellyer Park</option>
+	
+			<option value="1455115">
+			Joseph Grant Park</option>
+	
+			<option value="1455116">
+			Lexington Reservoir</option>
+	
+			<option value="1455117">
+			Los Gatos Park</option>
+	
+			<option value="1455118">
+			Martial Cottle</option>
+	
+			<option value="1455119">
+			Metcalf Motorcycle Park</option>
+	
+			<option value="1455120">
+			Mt Madonna Park</option>
+	
+			<option value="1455121">
+			Sanborn Skyline Park</option>
+	
+			<option value="1455141">
+			Santa Clara County Parks</option>
+	
+			<option value="1455122">
+			Santa Teresa</option>
+	
+			<option value="1455123">
+			Stevens Creek</option>
+	
+			<option value="1455125">
+			Uvas Canyon Park</option>
+	
+			<option value="1455124">
+			Uvas Reservaoir</option>
+	
+			<option value="1453613">
+			Vasona Lake Park</option>
+	
+				</select>
+				<span style="display:block;">	&nbsp;<img src="/assets/images/ico_cc_visa.png" alt="Visa" title="We accept Visa" class="cc_icon">&nbsp;<img src="/assets/images/ico_cc_mc.png" alt="Mastercard" title="We accept Mastercard" class="cc_icon">&nbsp;<img src="/assets/images/ico_cc_disc.png" alt="Discover" title="We accept Discover" class="cc_icon">
+				</span>
+
+			   	<input type="submit" class="BigBtn alpha_BTN" id="btn_donate_now" value="Donate Now" style="display:block;width:200px;margin:14px auto;" disabled>
+
+			   <a href="#" class="BigBtn" rel="modal:close" style="display:blockmargin-bottom:24px;" onclick="$('#donations').hide();">Close</a>
+			   <br>
+			   --
+			</form>
+		</div>
+<div id="standard-message" name="standard-message" class="dialog-message" style="display:none;">
+
+</div>
+
+		<script>
+				<!--
+				var warn_after = 25; 				// set minutes
+					warn_after = warn_after * 1000; // convert to seconds (don't adjust this)
+					warn_after = warn_after * 60;	// convert to minutes (don't adjust this)
+
+				var countdownfrom	= 60;				//set seconds until final timeout
+				$('#counter').html(countdownfrom);
+				var timer_stop = false; //can't use clearTimeout across functions so this var will govern timeout
+
+				var currentsecond =	$('#counter').html();
+
+				function countredirect(){
+					if (currentsecond>1){
+						currentsecond-=1;
+						$('#counter').html(currentsecond);
+					}
+					else{
+					  	abandon_session();
+					}
+					if(timer_stop == false){
+						 setTimeout("countredirect()",1000);
+					}else{
+						return;
+					}
+				}
+
+				function abandon_session(){
+						document.location.href="/reservations/abandon_session.asp";
+
+					/*	var request = $.ajax({
+					  		url: "/reservations/abandon_session.asp"
+						});
+				   	 	request.success(function(){
+						  var td_out_str = 	"Your Session has timed out<br><br>"
+							td_out_str = td_out_str + "<span style=\"font-size:.8em;color:#999999\">If you had placed items into your itinerary they will need to be re-selected.<br><br>";
+							td_out_str = td_out_str + "<a href=\"/home.asp\" STYLE=\"font:.6em;\">CONTINUE</a></span>"
+							$( "#session-message" ).html(td_out_str);
+
+					 	});
+	                  */
+				}
+
+				function continue_session(){
+					$.ajax({
+					  		url: "/reservations/continue_session.asp"
+						}).done(function(){
+							$( "#session-message" ).dialog('close');
+						});                               
+				}
+
+				function session_expiring(){
+					$( "#session-message" ).dialog({
+				      minWidth:570,
+					  modal: true
+					});
+					timer_stop = false;
+					countredirect();
+				}
+
+				setTimeout("session_expiring()", warn_after); //timeout minute warning
+				//-->
+		</script>
+
+
+
+	<script>
+		$( "#standard-message" ).dialog({
+		  /*	minWidth:620,        */
+			modal: true,
+			autoOpen: false,
+			show: { effect: "blind", duration: 800 },
+			open: function(event, ui) {
+				$(".ui-dialog-title").append("<img src='/assets/images/ico_alert_bell.png' id='alert_image' style='float:left;margin-right:10px;'/> <span style='white-space:normal;min-width:320px;text-align:left;'></span>");
+
+
+
+			}
+		});
+
+
+		$('.ui-dialog-titlebar-close').addClass("ui-icon ui-icon-closethick");
+
+
+
+
+
+
+
+</script>
+
+
+<!-- Create a div which will be the canvasloader wrapper -->
+<div id="loading_screen">&nbsp;</div>
+<div id="canvasloader-container" class="wrapper"></div>
+
+	<script>
+		var cl = new CanvasLoader('canvasloader-container');
+		cl.setColor('#165603'); // default is '#000000'
+		cl.setShape('roundRect'); // default is 'oval'
+		cl.setDiameter(55); // default is 40
+		cl.setDensity(34); // default is 40
+		cl.setRange(1.4); // default is 1.3
+		cl.setSpeed(1); // default is 2
+		cl.setFPS(24); // default is 24
+		cl.show(); // Hidden by default
+		cl.hide();
+		
+		$('#loading_screen').hide();
+	</script>
+
+   
+</body>
+<script src="//cdnjs.cloudflare.com/ajax/libs/moment.js/2.16.0/moment.min.js" type="text/javascript"></script>
+<script src="/assets/jscripts/jquery.daterangepicker.min.js"></script>
+<script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyDWZwpMN5UFJeOOrt2RKoZgTqMV8XJrycw &libraries=marker"></script>
+ <script type="text/javascript" src='/intranet/jscripts/markerwithlabel.js'></script>
+<script type="text/javascript" src='/assets/jscripts/map.js?ver=3214'></script>
+<script type="text/javascript" src='/intranet/Admin/mapbuilder/google-map.js?ver=3214'></script>
+<script type="text/javascript" src='/intranet/Admin/mapbuilder/modal.js?ver=3214'></script>
+<script type="text/javascript" src='/intranet/Admin/mapbuilder/map-builder-peel.js?ver=3214'></script>
+<script type="text/javascript" src='/intranet/Admin/mapbuilder/map-builder-common.js?ver=3214'></script>
+<script type="text/javascript" src='/intranet/Admin/mapbuilder/styles/mapStyles.js?ver=3214'></script>
+<script type="text/javascript" src='/intranet/Admin/mapbuilder/styles/mapStylesIcons.js?ver=3214'></script>
+<script type="text/javascript" src='/intranet/Admin/mapbuilder/styles/mapStylesTheme.js?ver=3214'></script>
+<script type="text/javascript" src='/intranet/Admin/mapbuilder/styles/mapStyleColors.js?ver=3214'></script>
+ 
+
+</html>

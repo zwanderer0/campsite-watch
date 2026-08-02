@@ -1,0 +1,65 @@
+# Campsite Watch on UGREEN NAS (Docker) + Tailscale access
+#
+# Local prototype still uses:  python scripts/run_api.py
+#
+# NAS deploy — the override file is REQUIRED (it supplies the data bind
+# mount, 3g/3cpu limits, 1g /dev/shm, and the public base URL; without it
+# the NAS runs the 1g/64MB-shm defaults and Chrome renderers crash):
+#   1) Copy project + .env to NAS (.env MUST set DASHBOARD_PASSWORD when
+#      DASHBOARD_BASE_URL is a public https origin — the container refuses
+#      to start otherwise)
+#   2) docker compose -f docker-compose.yml -f deploy/docker-compose.nas.yml up -d --build
+#   3) Publish privately with Tailscale (see deploy/NAS_TAILSCALE.md)
+#
+# See deploy/NAS_TAILSCALE.md for full wiring.
+
+services:
+  campsite-watch:
+    build: .
+    image: campsite-watch:latest
+    container_name: campsite-watch
+    restart: unless-stopped
+    # tini as PID 1: reaps the zombie processes headed Chromium scans leave
+    # behind (Python as PID 1 never does) and forwards signals properly.
+    init: true
+    ports:
+      # Host-local only. Tailscale Serve publishes this privately to the tailnet;
+      # do not expose the unauthenticated dashboard on the LAN/public internet.
+      - "127.0.0.1:8765:8765"
+    env_file:
+      - .env
+    environment:
+      API_HOST: "0.0.0.0"
+      API_PORT: "8765"
+      TZ: "America/Los_Angeles"
+      MACOS_NOTIFY: "false"
+      BROWSER_HEADLESS: "true"
+      # SQLite + sessions live on the volume
+      # database_url defaults to sqlite:////app/data/... when WORKDIR is /app
+    volumes:
+      - campsite_data:/app/data
+      # Optional: mount host .env is already via env_file; data is the important bit
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8765/api/ping', timeout=5)",
+        ]
+      interval: 60s
+      timeout: 10s
+      retries: 3
+      start_period: 45s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    # UGREEN / low-power NAS: keep it modest
+    mem_limit: 1g
+    cpus: 1.5
+
+volumes:
+  campsite_data:
+    name: campsite_watch_data

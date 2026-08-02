@@ -1,0 +1,29 @@
+# NAS overrides — use together with the base compose file:
+#   docker compose -f docker-compose.yml -f deploy/docker-compose.nas.yml up -d --build
+#
+# Data lives in a bind-mounted host directory (same pattern as the timelapse
+# stack) so backup, restore, and inspection work with plain file tools and
+# the migrated Mac data imports with a simple rsync.
+services:
+  campsite-watch:
+    volumes:
+      - /volume1/fastssd/campsite-watch-data:/app/data
+    environment:
+      # Telegram action links must open the public Funnel origin.
+      DASHBOARD_BASE_URL: "https://dxp2800-1de7.tailcd86a2.ts.net"
+      # The DXP2800's N100 walks the big ReserveAmerica matrices slower than
+      # the dev Mac; 180s cut Del Valle off mid-scan.
+      CAMPGROUND_SCAN_TIMEOUT_SECONDS: "360"
+      # Virtual display size. Smaller = the whole remote screen fits a phone
+      # in landscape when noVNC scales it, and taps stay legible.
+      XVFB_SCREEN: "${XVFB_SCREEN:-1100x700x24}"
+    # Headed Chromium + Xvfb + noVNC need more than the laptop-era caps;
+    # the DXP2800 has 8 GB / 4 cores and no other heavy stacks running.
+    mem_limit: 3g
+    cpus: 3
+    # Docker's 64 MB /dev/shm default crashes Chrome renderers (SIGTRAP)
+    # on heavy provider pages.
+    shm_size: "1g"
+
+volumes:
+  campsite_data: {}

@@ -1,0 +1,1 @@
+"""Campsite Watch backend package."""
