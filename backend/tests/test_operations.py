@@ -438,14 +438,136 @@ def test_human_acknowledgement_does_not_fake_monitor_recovery(tmp_path):
 
 
 def test_recreation_gov_gets_a_wider_request_gap():
-    """Rec.gov 429'd three times on 2026-08-02; it needs more spacing."""
+    """Rec.gov 429'd repeatedly on 2026-08-02/03; it needs more spacing."""
     from types import SimpleNamespace
 
     from backend.app.providers.http_client import _provider_gap_seconds
 
     settings = SimpleNamespace(min_provider_gap_seconds=1.25)
-    assert _provider_gap_seconds("recreation_gov", settings) == 3.0
+    assert _provider_gap_seconds("recreation_gov", settings) == 5.0
     # Other providers keep the global default.
     assert _provider_gap_seconds("santa_clara", settings) == 1.25
     # A larger global default always wins over the override.
-    assert _provider_gap_seconds("recreation_gov", SimpleNamespace(min_provider_gap_seconds=5.0)) == 5.0
+    assert _provider_gap_seconds(
+        "recreation_gov", SimpleNamespace(min_provider_gap_seconds=9.0)
+    ) == 9.0
+
+
+class _FakeResponse:
+    def __init__(self, status_code: int, headers: dict | None = None):
+        self.status_code = status_code
+        self.headers = headers or {}
+
+
+class _FakeClient:
+    """Stands in for httpx.AsyncClient, replaying a queue of responses."""
+
+    queue: list = []
+    calls = 0
+
+    def __init__(self, *a, **kw):
+        pass
+
+    async def __aenter__(self):
+        return self
+
+    async def __aexit__(self, *exc):
+        return False
+
+    async def request(self, *a, **kw):
+        type(self).calls += 1
+        return type(self).queue.pop(0)
+
+
+def _install_fake_http(monkeypatch, responses):
+    """Wire in the fake client and make sleeps instant but recorded."""
+    from backend.app.providers import http_client as hc
+
+    _FakeClient.queue = list(responses)
+    _FakeClient.calls = 0
+    monkeypatch.setattr(hc.httpx, "AsyncClient", _FakeClient)
+    hc._last_call.clear()
+    hc._cooldown_until.clear()
+
+    slept: list[float] = []
+
+    async def fake_sleep(seconds):
+        slept.append(seconds)
+
+    monkeypatch.setattr(hc.asyncio, "sleep", fake_sleep)
+    return hc, slept
+
+
+def test_a_429_is_retried_rather_than_failing_the_park(monkeypatch):
+    """A throttle should cost time, not show the owner a broken campground."""
+    import asyncio as _asyncio
+
+    hc, _ = _install_fake_http(
+        monkeypatch, [_FakeResponse(429), _FakeResponse(200)]
+    )
+
+    resp = _asyncio.run(
+        hc.polite_request("GET", "https://example.test", provider_key="recreation_gov")
+    )
+
+    assert resp.status_code == 200
+    assert _FakeClient.calls == 2
+
+
+def test_retry_after_header_is_honoured(monkeypatch):
+    """When the server states how long to wait, use its number, not ours."""
+    import asyncio as _asyncio
+
+    hc, slept = _install_fake_http(
+        monkeypatch,
+        [_FakeResponse(429, {"Retry-After": "17"}), _FakeResponse(200)],
+    )
+
+    _asyncio.run(
+        hc.polite_request("GET", "https://example.test", provider_key="recreation_gov")
+    )
+
+    assert any(abs(s - 17.0) < 1.0 for s in slept), slept
+
+
+def test_a_429_slows_the_whole_provider_not_just_one_request(monkeypatch):
+    """Rate limits are keyed on our IP, so every later call must back off."""
+    import asyncio as _asyncio
+
+    hc, _ = _install_fake_http(
+        monkeypatch, [_FakeResponse(429), _FakeResponse(200)]
+    )
+
+    _asyncio.run(
+        hc.polite_request("GET", "https://example.test", provider_key="recreation_gov")
+    )
+
+    assert hc._cooldown_until.get("recreation_gov", 0.0) > 0.0
+
+
+def test_retries_are_bounded(monkeypatch):
+    """A persistently throttled provider must give up, not spin forever."""
+    import asyncio as _asyncio
+
+    hc, _ = _install_fake_http(monkeypatch, [_FakeResponse(429)] * 10)
+
+    resp = _asyncio.run(
+        hc.polite_request("GET", "https://example.test", provider_key="recreation_gov")
+    )
+
+    assert resp.status_code == 429
+    assert _FakeClient.calls == hc.MAX_RETRIES + 1
+
+
+def test_ordinary_errors_are_not_retried(monkeypatch):
+    """A 404 is an answer, not a throttle; retrying it just wastes budget."""
+    import asyncio as _asyncio
+
+    hc, _ = _install_fake_http(monkeypatch, [_FakeResponse(404), _FakeResponse(200)])
+
+    resp = _asyncio.run(
+        hc.polite_request("GET", "https://example.test", provider_key="recreation_gov")
+    )
+
+    assert resp.status_code == 404
+    assert _FakeClient.calls == 1

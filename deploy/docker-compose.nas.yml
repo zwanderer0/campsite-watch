@@ -6,6 +6,17 @@
 # the migrated Mac data imports with a simple rsync.
 services:
   campsite-watch:
+    # The NAS resolves names solely through Tailscale MagicDNS
+    # (100.100.100.100). When that stopped answering on 2026-08-03 the host
+    # lost DNS entirely and every provider failed with "Temporary failure in
+    # name resolution" — the network was fine, only lookups were dead.
+    # Pinning public resolvers here keeps scanning alive through a MagicDNS
+    # outage without touching the host's Tailscale config, which the public
+    # Funnel URL depends on. Outbound scans only need public names; inbound
+    # Funnel traffic is unaffected.
+    dns:
+      - 1.1.1.1
+      - 8.8.8.8
     volumes:
       - /volume1/fastssd/campsite-watch-data:/app/data
     environment:
