@@ -82,16 +82,22 @@ def generate_weekend_windows(
         if friday > horizon_end and weekends >= weekend_count:
             break
 
+        thursday = friday - timedelta(days=1)
         saturday = friday + timedelta(days=1)
         sunday = friday + timedelta(days=2)
         monday = friday + timedelta(days=3)
 
         candidates: list[StayWindow] = []
 
-        # Always probe inventory nights (for anytime cancellation detection)
+        # Always probe inventory nights (for anytime cancellation detection).
+        # Thursday and Sunday are probed too: the owner can start a long
+        # weekend on Thursday evening, and Sunday nights are surfaced in
+        # browse even though they never raise an alert.
         if monitor_anytime_booking or monitor_1_night:
+            candidates.append(StayWindow(thursday, friday, "thu_only"))
             candidates.append(StayWindow(friday, friday + timedelta(days=1), "fri_only"))
             candidates.append(StayWindow(saturday, saturday + timedelta(days=1), "sat_only"))
+            candidates.append(StayWindow(sunday, monday, "sun_only"))
 
         if monitor_1_night:
             candidates.append(StayWindow(saturday, sunday, "sat_sun"))
@@ -209,13 +215,19 @@ def useful_stay_windows(
                 stay_nights = [start + timedelta(days=i) for i in range(length)]
                 if not all(d in night_set for d in stay_nights):
                     continue
-                # User-facing weekend choices: Fri-only, Sat-only, and stays
-                # that include Saturday. Three-night holiday blocks are kept.
-                if length == 1 and start.weekday() not in {4, 5}:
+                # Actionable shapes for an owner who can take Friday off:
+                #  - 1 night: Fri or Sat (Sunday singles are added below as
+                #    browse-only options; weekday singles stay out)
+                #  - 2 nights: must include Sat (Fri-Sat, Sat-Sun) OR be the
+                #    Thu+Fri pair, i.e. arrive Thursday evening, out Saturday
+                #  - 3 nights: must include Sat, which covers Thu-Sun and
+                #    Fri-Mon holiday blocks
+                weekdays = {d.weekday() for d in stay_nights}
+                if length == 1 and start.weekday() not in {4, 5, 6}:
                     continue
-                if length == 2 and not any(d.weekday() == 5 for d in stay_nights):
+                if length == 2 and 5 not in weekdays and weekdays != {3, 4}:
                     continue
-                if length == 3 and not any(d.weekday() == 5 for d in stay_nights):
+                if length == 3 and 5 not in weekdays:
                     continue
                 out.add((site_id, start, start + timedelta(days=length)))
     return sorted(out, key=lambda row: (row[1], (row[2] - row[1]).days, row[0]))

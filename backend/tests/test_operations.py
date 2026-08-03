@@ -435,3 +435,17 @@ def test_human_acknowledgement_does_not_fake_monitor_recovery(tmp_path):
         assert cg.connection_state == "manual"
         assert cg.last_error == "captcha_unsolved"
         assert "owner_completed_human_check_at" in (cg.attributes or {})
+
+
+def test_recreation_gov_gets_a_wider_request_gap():
+    """Rec.gov 429'd three times on 2026-08-02; it needs more spacing."""
+    from types import SimpleNamespace
+
+    from backend.app.providers.http_client import _provider_gap_seconds
+
+    settings = SimpleNamespace(min_provider_gap_seconds=1.25)
+    assert _provider_gap_seconds("recreation_gov", settings) == 3.0
+    # Other providers keep the global default.
+    assert _provider_gap_seconds("santa_clara", settings) == 1.25
+    # A larger global default always wins over the override.
+    assert _provider_gap_seconds("recreation_gov", SimpleNamespace(min_provider_gap_seconds=5.0)) == 5.0

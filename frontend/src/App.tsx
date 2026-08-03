@@ -11,6 +11,8 @@ import {
   api,
   type ActionNeeded,
   type AlertRow,
+  type BestSite,
+  type BestSitePark,
   type Campground,
   type CommandCenter,
   type CommandCenterOpening,
@@ -19,6 +21,8 @@ import {
   type Health,
   type HumanActionStartResult,
   type Opening,
+  type OpeningRecheck,
+  type OpeningRecheckBody,
   type OwnerPicks,
   type ParkInventory,
   type Preferences,
@@ -26,8 +30,9 @@ import {
   type VerificationBrowserFinish,
   type VerificationBrowserInput,
 } from "./api/client";
+import { DispersedPanel } from "./DispersedPanel";
 
-type AppTab = "now" | "browse" | "system";
+type AppTab = "now" | "best" | "browse" | "dispersed" | "system";
 type BrowseMode = "parks" | "soonest" | "ranked";
 
 type AutomationStatus = {
@@ -228,12 +233,22 @@ export type ParkInventorySummary = {
 export function parkInventorySummary(park: {
   sites?: Array<{ stays?: unknown[] }>;
   site_count?: number;
+  next_available?: { night: string; weekday: string } | null;
 }): ParkInventorySummary {
   const sites = park.sites || [];
   const siteCount = sites.length || park.site_count || 0;
   const stayCount = sites.reduce((total, site) => total + (site.stays?.length || 0), 0);
   if (siteCount === 0) {
-    return { siteCount: 0, stayCount: 0, label: "No matching sites" };
+    // No weekend-shaped match, but say when the park is next free at all so
+    // an empty row is never mysterious.
+    const next = park.next_available;
+    return {
+      siteCount: 0,
+      stayCount: 0,
+      label: next
+        ? `No weekend match · next free ${next.weekday} ${next.night.slice(5)}`
+        : "No availability",
+    };
   }
   const sitePart = `${siteCount} site${siteCount === 1 ? "" : "s"}`;
   if (stayCount === 0) return { siteCount, stayCount, label: sitePart };
@@ -258,6 +273,91 @@ export function compactPickOrder(
   if (!order.length) return null;
   if (order.length <= max) return order.join(" → ");
   return `${order.slice(0, max).join(" → ")} +${order.length - max} more`;
+}
+
+/** The one line at the top of Best Sites: how many favourites are bookable. */
+export function bestSitesStatusLine(available: number, total: number): string {
+  if (total <= 0) return "No sites have been ranked yet";
+  if (available <= 0) return `None of your ${total} favourite sites are open right now`;
+  return `${available} of ${total} favourite site${total === 1 ? "" : "s"} open right now`;
+}
+
+/** Compact per-park count for a Best Sites header, e.g. "2 of 5 favourites open". */
+export function bestParkOpenLabel(available: number, total: number): string {
+  if (total <= 0) return "No ranked sites";
+  return `${available} of ${total} favourite${total === 1 ? "" : "s"} open`;
+}
+
+/** What a favourite says when it is not bookable, e.g. "next free Sun 08-23". */
+export function bestSiteNextFreeLabel(
+  next: { night: string; weekday: string } | null | undefined
+): string {
+  if (!next) return "no availability";
+  return `next free ${next.weekday} ${next.night.slice(5)}`;
+}
+
+function shortStayDay(isoDate: string): string | null {
+  const date = new Date(`${isoDate}T12:00:00Z`);
+  if (Number.isNaN(date.getTime())) return null;
+  return date
+    .toLocaleDateString("en-US", {
+      weekday: "short",
+      month: "short",
+      day: "numeric",
+      timeZone: "UTC",
+    })
+    .replace(",", "");
+}
+
+/** Phone-width stay line, e.g. "Fri Aug 7 → Sun Aug 9 · 2 nights". */
+export function bestStayLabel(stay: {
+  start_date: string;
+  end_date: string;
+  nights: number;
+}): string {
+  const nights = `${stay.nights} night${stay.nights === 1 ? "" : "s"}`;
+  const start = shortStayDay(stay.start_date);
+  const end = shortStayDay(stay.end_date);
+  if (!start || !end) return `${stay.start_date} → ${stay.end_date} · ${nights}`;
+  return `${start} → ${end} · ${nights}`;
+}
+
+export type RecheckPresentation = {
+  tone: "confirmed" | "gone" | "unknown";
+  message: string;
+  /** True when the owner must not tap through to this stay's booking page. */
+  stale: boolean;
+  /** A fresher provider link, when the re-check returned one. */
+  bookingUrl: string | null;
+};
+
+/** How a live re-check reads to the owner standing over the Book button. */
+export function presentRecheckResult(result: OpeningRecheck): RecheckPresentation {
+  const bookingUrl = result.booking_url?.trim() || null;
+  if (result.checked && result.still_available === true) {
+    return {
+      tone: "confirmed",
+      message: "Confirmed open just now",
+      stale: false,
+      bookingUrl,
+    };
+  }
+  if (result.checked && result.still_available === false) {
+    return {
+      tone: "gone",
+      message: "Gone — no longer available",
+      stale: true,
+      bookingUrl,
+    };
+  }
+  // Never claim a site is gone when the scan itself could not run.
+  return {
+    tone: "unknown",
+    message:
+      result.reason || result.detail || "The live check could not run just now.",
+    stale: false,
+    bookingUrl,
+  };
 }
 
 const STAY_EVENT_LABELS: Record<string, string> = {
@@ -1664,6 +1764,7 @@ export default function App() {
     typeof window === "undefined" ? null : parseVerificationDeepLink(window.location.search)
   );
   const [viewMode, setViewMode] = useState<BrowseMode>("parks");
+  const [dispersedRadius, setDispersedRadius] = useState(4.5);
   const [availableOnly, setAvailableOnly] = useState(false);
   const narrowLayout = useNarrowViewport();
   // On a phone every campground starts collapsed; one opens at a time.
@@ -1706,6 +1807,18 @@ export default function App() {
     queryKey: ["inventory"],
     queryFn: api.inventoryByPark,
     refetchInterval: 8_000,
+  });
+  const bestSites = useQuery({
+    queryKey: ["bestSites"],
+    queryFn: api.bestSites,
+    refetchInterval: 8_000,
+  });
+  // Fire orders change on an agency's schedule, not a scan's, so this is
+  // fetched once per radius and kept fresh enough for the tab badge.
+  const dispersed = useQuery({
+    queryKey: ["dispersed", dispersedRadius],
+    queryFn: () => api.dispersed(dispersedRadius),
+    staleTime: 5 * 60_000,
   });
   const actionNeeded = useQuery({
     queryKey: ["actionNeeded"],
@@ -2036,9 +2149,37 @@ export default function App() {
     }
   };
 
+  const bestParks = bestSites.data?.parks ?? [];
+  const bestAvailableCount = bestSites.data?.available_ranked_sites ?? 0;
+  const bestTotalCount = bestSites.data?.total_ranked_sites ?? 0;
+
+  // Best Sites knows the owner's rank for a site; Browse inventory knows the
+  // provider's campsite id. Both derive rank from the same backend preference
+  // table, so rank is the join that recovers the id a re-check needs.
+  const bestSiteIdentities = useMemo(() => {
+    const byRank = new Map<string, SiteIdentity>();
+    for (const park of parks) {
+      const externalId = park.campground_external_id;
+      if (!externalId) continue;
+      for (const site of park.sites) {
+        if (site.owner_rank == null || !site.campsite_id) continue;
+        const key = siteIdentityKey(park.provider, externalId, site.owner_rank);
+        if (byRank.has(key)) continue;
+        byRank.set(key, {
+          campsite_id: site.campsite_id,
+          campsite_name: site.campsite_name || site.campsite_id,
+        });
+      }
+    }
+    return byRank;
+  }, [parks]);
+
   const tabItems: Array<{ id: AppTab; label: string; count?: number }> = [
     { id: "now", label: "Now" },
+    { id: "best", label: "Best Sites", count: bestAvailableCount || undefined },
     { id: "browse", label: "Browse", count: totalOpenSites || undefined },
+    // Zero is worth showing here: it means no area in range permits a fire.
+    { id: "dispersed", label: "Dispersed", count: dispersed.data?.fire_allowed_count },
     { id: "system", label: "System", count: commandActionCount || undefined },
   ];
   const verificationTokenForAction =
@@ -2158,6 +2299,46 @@ export default function App() {
                 </strong>
                 <span aria-hidden="true">View →</span>
               </button>
+            )}
+          </section>
+        )}
+
+        {activeTab === "best" && (
+          <section
+            id="best-panel"
+            role="tabpanel"
+            aria-label="Best sites"
+            className="best-page"
+          >
+            <div className="section-heading">
+              <div>
+                <p className="section-heading__eyebrow">HAND-RANKED SITES</p>
+                <h2>Best sites</h2>
+                <p>{bestSitesStatusLine(bestAvailableCount, bestTotalCount)}</p>
+              </div>
+            </div>
+
+            {bestSites.isLoading ? (
+              <div className="loading-state" role="status">Checking your ranked sites…</div>
+            ) : bestSites.isError ? (
+              <div className="empty-result">
+                The ranked-site list could not be loaded.
+                {bestSites.error instanceof Error && <code>{bestSites.error.message}</code>}
+              </div>
+            ) : bestParks.length === 0 ? (
+              <div className="empty-result">
+                No monitored campground has ranked sites yet.
+              </div>
+            ) : (
+              <div className="best-park-list">
+                {bestParks.map((park) => (
+                  <BestParkCard
+                    key={`${park.provider}-${park.campground_external_id}`}
+                    park={park}
+                    identities={bestSiteIdentities}
+                  />
+                ))}
+              </div>
             )}
           </section>
         )}
@@ -2486,6 +2667,17 @@ export default function App() {
               </div>
             </div>
           </section>
+        )}
+
+        {activeTab === "dispersed" && (
+          <DispersedPanel
+            data={dispersed.data}
+            isLoading={dispersed.isLoading}
+            isError={dispersed.isError}
+            error={dispersed.error}
+            maxDriveHours={dispersedRadius}
+            onChangeMaxDriveHours={setDispersedRadius}
+          />
         )}
 
         {activeTab === "system" && (
@@ -2838,6 +3030,254 @@ function OpeningList({
   );
 }
 
+/** A site as the provider identifies it, which is what /openings/recheck matches on. */
+export type SiteIdentity = {
+  campsite_id: string;
+  campsite_name: string;
+};
+
+export function siteIdentityKey(
+  provider: string,
+  campgroundExternalId: string,
+  rank: number
+): string {
+  return `${provider}|${campgroundExternalId}|${rank}`;
+}
+
+/**
+ * Build a re-check request, or null when the provider's site id is unknown.
+ *
+ * The Best Sites payload carries only the owner's shorthand token ("3"), while
+ * the endpoint fingerprints on the provider's id ("10067349"). Sending the
+ * token would match no opening and come back as a confident "gone", so a stay
+ * with no resolved identity simply gets no re-check button.
+ */
+export function recheckTarget(
+  provider: string,
+  campgroundExternalId: string,
+  identity: SiteIdentity | null | undefined,
+  stay: { start_date: string; end_date: string }
+): OpeningRecheckBody | null {
+  if (!provider || !campgroundExternalId) return null;
+  const campsiteId = identity?.campsite_id?.trim();
+  const campsiteName = identity?.campsite_name?.trim();
+  if (!campsiteId && !campsiteName) return null;
+  return {
+    provider,
+    campground_external_id: campgroundExternalId,
+    campsite_id: campsiteId || "",
+    campsite_name: campsiteName || campsiteId || "",
+    start_date: stay.start_date,
+    end_date: stay.end_date,
+  };
+}
+
+/**
+ * One stay's Book link plus a live re-check, for both Browse and Best Sites.
+ *
+ * Cancellation inventory turns over between scans, so the owner can ask the
+ * provider about this exact site and these exact nights before tapping Book.
+ * `target` is null when the provider's own campsite id is unknown; the endpoint
+ * matches on that id, so a guess would report a real opening as gone.
+ */
+function StayBooking({
+  target,
+  bookingUrl,
+  bookClassName,
+  bookTitle,
+  bookAriaLabel,
+  layout,
+}: {
+  target: OpeningRecheckBody | null;
+  bookingUrl: string;
+  bookClassName: string;
+  bookTitle?: string;
+  bookAriaLabel?: string;
+  layout: "row" | "stacked";
+}) {
+  const recheck = useMutation({
+    mutationFn: (body: OpeningRecheckBody) => api.recheckOpening(body),
+  });
+
+  const presentation = recheck.data ? presentRecheckResult(recheck.data) : null;
+  const stale = presentation?.stale === true;
+  const href = presentation?.bookingUrl || bookingUrl;
+  const note = recheck.isPending
+    ? { tone: "pending", message: "Checking the provider · up to a minute" }
+    : recheck.isError
+      ? {
+          tone: "unknown",
+          message:
+            recheck.error instanceof Error
+              ? recheck.error.message
+              : "The live check could not run just now.",
+        }
+      : presentation
+        ? { tone: presentation.tone, message: presentation.message }
+        : null;
+
+  return (
+    <div className={`stay-actions stay-actions--${layout}`}>
+      <div className="stay-actions__buttons">
+        <a
+          className={`${bookClassName}${stale ? " stay-book--stale" : ""}`}
+          href={href}
+          target="_blank"
+          rel="noreferrer"
+          title={
+            stale
+              ? "The last live check found this stay gone. Confirm on the provider page."
+              : bookTitle
+          }
+          aria-label={bookAriaLabel}
+        >
+          Book ↗
+        </a>
+        {target && (
+          <button
+            type="button"
+            className="stay-check"
+            onClick={() => recheck.mutate(target)}
+            disabled={recheck.isPending}
+            aria-label={`Re-check ${target.campsite_name} for ${target.start_date} to ${target.end_date}`}
+          >
+            {recheck.isPending ? "Checking…" : "↻ Check"}
+          </button>
+        )}
+      </div>
+      {note && (
+        <p
+          className={`stay-check__result stay-check__result--${note.tone}`}
+          role="status"
+          aria-live="polite"
+        >
+          {note.message}
+        </p>
+      )}
+    </div>
+  );
+}
+
+function BestSiteRow({
+  site,
+  provider,
+  campgroundExternalId,
+  identity,
+}: {
+  site: BestSite;
+  provider: string;
+  campgroundExternalId: string;
+  identity: SiteIdentity | null;
+}) {
+  const badge = ownerPickBadge(site.rank, false);
+
+  if (!site.available) {
+    return (
+      <div className="best-site best-site--closed">
+        {badge && (
+          <span className={`owner-badge owner-badge--${badge.tone}`}>{badge.label}</span>
+        )}
+        <span className="best-site__name">Site {site.site}</span>
+        <span className="best-site__next">{bestSiteNextFreeLabel(site.next_available)}</span>
+      </div>
+    );
+  }
+
+  return (
+    <article className="best-site best-site--available">
+      <div className="best-site__heading">
+        {badge && (
+          <span className={`owner-badge owner-badge--${badge.tone}`}>{badge.label}</span>
+        )}
+        <h4>Site {site.site}</h4>
+      </div>
+      <div className="best-site__stays">
+        {site.stays.map((stay, index) => (
+          <div className="best-stay" key={`${stay.start_date}-${stay.end_date}-${index}`}>
+            <strong>{bestStayLabel(stay)}</strong>
+            <StayBooking
+              layout="stacked"
+              target={recheckTarget(provider, campgroundExternalId, identity, stay)}
+              bookingUrl={stay.booking_url}
+              bookClassName={index === 0 ? "primary-action" : "secondary-action"}
+              bookAriaLabel={`Book site ${site.site}, ${bestStayLabel(stay)}`}
+            />
+          </div>
+        ))}
+      </div>
+    </article>
+  );
+}
+
+function BestParkCard({
+  park,
+  identities,
+}: {
+  park: BestSitePark;
+  identities: Map<string, SiteIdentity>;
+}) {
+  const hasAvailability = park.available_count > 0;
+  // A park with nothing open stays folded away; one that opens up unfolds itself.
+  const [expanded, setExpanded] = useState(hasAvailability);
+
+  useEffect(() => {
+    setExpanded(hasAvailability);
+  }, [hasAvailability]);
+
+  const panelId = `best-park-${park.provider}-${park.campground_external_id}`;
+  const connectionWarning =
+    park.connection_state && park.connection_state !== "up"
+      ? `Watcher connection ${park.connection_state} · this list may be out of date`
+      : null;
+
+  return (
+    <section className={`best-park${hasAvailability ? " best-park--open" : ""}`}>
+      <button
+        type="button"
+        className="best-park__summary"
+        aria-expanded={expanded}
+        aria-controls={panelId}
+        onClick={() => setExpanded((shown) => !shown)}
+      >
+        <span className="best-park__summary-main">
+          <strong>{park.campground_name}</strong>
+          <small>
+            {park.drive_minutes ?? "?"} min ·{" "}
+            {bestParkOpenLabel(park.available_count, park.sites.length)}
+          </small>
+        </span>
+        <span className="best-park__chevron" aria-hidden="true">
+          {expanded ? "▾" : "▸"}
+        </span>
+      </button>
+
+      {park.summary && <p className="best-park__note">{park.summary}</p>}
+      {park.avoid.length > 0 && (
+        <p className="best-park__warn">Avoid: {park.avoid.join(", ")}</p>
+      )}
+      {connectionWarning && <p className="best-park__warn">{connectionWarning}</p>}
+
+      {expanded && (
+        <div className="best-site-list" id={panelId}>
+          {park.sites.map((site) => (
+            <BestSiteRow
+              key={`${site.rank}-${site.site}`}
+              site={site}
+              provider={park.provider}
+              campgroundExternalId={park.campground_external_id}
+              identity={
+                identities.get(
+                  siteIdentityKey(park.provider, park.campground_external_id, site.rank)
+                ) ?? null
+              }
+            />
+          ))}
+        </div>
+      )}
+    </section>
+  );
+}
+
 function OwnerPickStrip({ picks }: { picks: OwnerPicks }) {
   const order = picks.pick_order || [];
   const avoid = picks.avoid || [];
@@ -2866,12 +3306,16 @@ function SiteCard({
   site,
   parkBookingUrl,
   parkCampgroundName,
+  parkProvider,
+  parkExternalId,
   compact,
   defaultStaysOpen,
 }: {
   site: ParkSite;
   parkBookingUrl: string;
   parkCampgroundName: string;
+  parkProvider: string;
+  parkExternalId: string;
   compact: boolean;
   defaultStaysOpen: boolean;
 }) {
@@ -2928,15 +3372,20 @@ function SiteCard({
                 </strong>
                 {meta && <span>{meta}</span>}
               </div>
-              <a
-                className={`stay-row__book ${index === 0 ? "primary-action" : "secondary-action"}`}
-                href={stay.booking_url || parkBookingUrl}
-                target="_blank"
-                rel="noreferrer"
-                title={stay.booking_note || "Official booking"}
-              >
-                Book ↗
-              </a>
+              <StayBooking
+                layout="row"
+                target={recheckTarget(
+                  parkProvider,
+                  parkExternalId,
+                  { campsite_id: site.campsite_id, campsite_name: site.campsite_name },
+                  stay
+                )}
+                bookingUrl={stay.booking_url || parkBookingUrl}
+                bookClassName={`stay-row__book ${
+                  index === 0 ? "primary-action" : "secondary-action"
+                }`}
+                bookTitle={stay.booking_note || "Official booking"}
+              />
             </div>
           );
         })}
@@ -3098,6 +3547,8 @@ function ParkBlock({
             site={site}
             parkBookingUrl={park.booking_url}
             parkCampgroundName={park.campground_name}
+            parkProvider={park.provider}
+            parkExternalId={park.campground_external_id || ""}
             compact={compact}
             defaultStaysOpen={
               !compact || ownerPickBadge(site.owner_rank, site.owner_avoid)?.tone === "top"

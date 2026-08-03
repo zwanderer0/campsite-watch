@@ -506,6 +506,9 @@ def _apply_scan_result(
             # again, while a continuously open suppressed alternative remains
             # visible in Browse without becoming notification spam.
             and op.fingerprint in fresh_fingerprints
+            # Sunday-only singles are plentiful and rarely what the owner
+            # wants; they stay visible in Browse but never buzz the phone.
+            and not (op.nights == 1 and op.start_date.weekday() == 6)
         ]
         if settings.alert_only_owner_picks:
             # Push only the sites the owner actually wants (their hand-ranked

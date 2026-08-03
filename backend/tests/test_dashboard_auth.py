@@ -149,3 +149,21 @@ def test_bookmarkable_key_link_logs_in_and_strips_the_key(client_factory):
             assert r.headers["location"] == "/vnc/vnc.html?autoconnect=1"
     finally:
         dashboard_auth.reset_login_throttle()
+
+
+def test_key_link_redirect_preserves_slashes_in_values(client_factory):
+    """noVNC needs path=vnc/websockify; percent-encoding the slash breaks it."""
+    from backend.app.services import dashboard_auth
+
+    dashboard_auth.reset_login_throttle()
+    try:
+        with client_factory("hunter2!") as client:
+            r = client.get(
+                "/vnc/vnc.html?k=hunter2!&path=vnc/websockify&autoconnect=1",
+                follow_redirects=False,
+            )
+            assert r.status_code == 303
+            assert "path=vnc/websockify" in r.headers["location"]
+            assert "%2F" not in r.headers["location"]
+    finally:
+        dashboard_auth.reset_login_throttle()

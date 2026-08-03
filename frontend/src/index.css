@@ -200,7 +200,9 @@ button.brand__mark:hover {
 }
 
 .now-page,
+.best-page,
 .browse-page,
+.dispersed-page,
 .system-page {
   padding: 22px 24px 48px;
 }
@@ -1870,6 +1872,273 @@ button.brand__mark:hover {
   font-size: 11px;
 }
 
+.stay-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.stay-actions--row {
+  flex: 0 0 auto;
+  align-items: flex-end;
+}
+
+.stay-actions--stacked {
+  align-items: stretch;
+}
+
+.stay-actions__buttons {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.stay-actions--stacked .stay-actions__buttons {
+  justify-content: flex-end;
+}
+
+/* Book stays the dominant target; Check stays a compact companion. */
+.stay-actions--stacked .stay-actions__buttons > a {
+  flex: 1 1 auto;
+}
+
+.stay-check {
+  flex: 0 0 auto;
+  min-height: 32px;
+  padding: 5px 9px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.stay-check:hover:not(:disabled) {
+  border-color: var(--pine);
+  color: var(--pine);
+}
+
+/* A stay the provider no longer shows must not read as a live booking link. */
+.stay-book--stale {
+  border-color: var(--line-strong);
+  background: var(--surface);
+  color: var(--muted);
+  opacity: 0.65;
+  text-decoration: line-through;
+}
+
+.stay-check__result {
+  margin: 0;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.stay-actions--row .stay-check__result {
+  max-width: 190px;
+  text-align: right;
+}
+
+.stay-check__result--confirmed {
+  color: #2d7a4c;
+}
+
+.stay-check__result--gone {
+  color: var(--red);
+}
+
+.stay-check__result--unknown {
+  color: var(--amber);
+}
+
+.stay-check__result--pending {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.best-park-list {
+  display: grid;
+  gap: 8px;
+}
+
+.best-park {
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.best-park--open {
+  border-color: var(--line-strong);
+  box-shadow: inset 3px 0 var(--pine);
+}
+
+.best-park__summary {
+  display: flex;
+  width: 100%;
+  min-height: 60px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  text-align: left;
+  gap: 10px;
+}
+
+.best-park__summary-main {
+  min-width: 0;
+}
+
+.best-park__summary strong {
+  display: block;
+  overflow: hidden;
+  font-size: 14px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.best-park__summary small {
+  display: block;
+  margin-top: 3px;
+  color: var(--muted);
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 10px;
+}
+
+.best-park--open .best-park__summary small {
+  color: var(--pine);
+  font-weight: 700;
+}
+
+.best-park__chevron {
+  flex: 0 0 auto;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.best-park__note {
+  margin: 0;
+  padding: 0 12px 8px;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.best-park__warn {
+  margin: 0;
+  padding: 0 12px 8px;
+  color: var(--amber);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.best-site-list {
+  display: grid;
+  padding: 10px 12px 12px;
+  border-top: 1px solid var(--line);
+  gap: 8px;
+}
+
+.best-site--available {
+  padding: 12px;
+  border: 1px solid var(--pine);
+  border-left-width: 4px;
+  background: var(--surface);
+}
+
+.best-site__heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.best-site__heading h4 {
+  margin: 0;
+  font-size: 16px;
+}
+
+.best-site__stays {
+  margin-top: 8px;
+}
+
+.best-stay {
+  display: flex;
+  min-height: 44px;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 0;
+  border-top: 1px solid var(--line);
+  gap: 8px 12px;
+}
+
+.best-stay:first-child {
+  border-top: 0;
+}
+
+.best-stay strong {
+  min-width: 0;
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 12px;
+}
+
+.best-stay .primary-action,
+.best-stay .secondary-action {
+  flex: 0 0 auto;
+  min-height: 40px;
+  padding: 7px 14px;
+  font-size: 12px;
+}
+
+.best-site--closed {
+  display: flex;
+  min-height: 34px;
+  flex-wrap: wrap;
+  align-items: center;
+  padding: 2px 0;
+  gap: 4px 8px;
+}
+
+.best-site__name {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.best-site__next {
+  color: var(--muted);
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 10px;
+}
+
+.best-site .owner-badge {
+  flex: 0 0 auto;
+  padding: 3px 6px;
+  border: 1px solid #cbd8ce;
+  font-size: 9px;
+  font-weight: 700;
+}
+
+.best-site .owner-badge--top {
+  border-color: var(--pine);
+  background: var(--pine);
+  color: var(--paper);
+}
+
+.best-site .owner-badge--pick {
+  border-color: var(--line-strong);
+  background: var(--surface);
+  color: var(--muted);
+}
+
+.best-site--closed .owner-badge {
+  opacity: 0.7;
+}
+
 .system-summary {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -2261,9 +2530,26 @@ button.brand__mark:hover {
   }
 
   .now-page,
+  .best-page,
   .browse-page,
+  .dispersed-page,
   .system-page {
     padding: 12px 12px 38px;
+  }
+
+  .best-stay {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .stay-row {
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .stay-actions--row .stay-check__result {
+    max-width: 150px;
   }
 
   .watcher-bar {
@@ -2595,6 +2881,16 @@ button.brand__mark:hover {
 }
 
 @media (max-width: 430px) {
+  /* Four tabs have to share a phone-width bar without wrapping their labels. */
+  .app-tab {
+    font-size: 12px;
+    gap: 4px;
+  }
+
+  .app-tab span {
+    padding: 2px 4px;
+  }
+
   .opening-facts {
     grid-template-columns: 1fr;
   }
@@ -2626,5 +2922,338 @@ button.brand__mark:hover {
     animation-duration: 0.001ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
+  }
+}
+
+/* Dispersed camping: no bookings exist here, so the campfire order is the
+   whole design. Tone follows the fire status, never the drive time. */
+.dispersed-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+  gap: 8px 12px;
+}
+
+.radius-control {
+  display: inline-flex;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+}
+
+.radius-control button {
+  min-height: 42px;
+  padding: 8px 14px;
+  border: 0;
+  border-left: 1px solid var(--line);
+  background: transparent;
+  color: #565650;
+  cursor: pointer;
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.radius-control button:first-child {
+  border-left: 0;
+}
+
+.radius-control .radius-control__active {
+  background: var(--pine);
+  color: #fff;
+}
+
+.dispersed-toolbar__verified {
+  color: var(--muted);
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 10px;
+  letter-spacing: 0.04em;
+}
+
+.dispersed-disclaimer {
+  margin: 0 0 14px;
+  padding: 10px 12px;
+  border: 1px solid #e2c48a;
+  background: var(--amber-soft);
+  color: #6b4a17;
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.dispersed-disclaimer strong {
+  color: var(--amber);
+}
+
+.dispersed-list {
+  display: grid;
+  gap: 10px;
+}
+
+.dispersed-card {
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--line-strong);
+  background: var(--surface);
+}
+
+.dispersed-card--allowed {
+  border-left-color: var(--pine);
+}
+
+.dispersed-card--conditional {
+  border-left-color: var(--amber);
+}
+
+.dispersed-card--ring {
+  border-left-color: #33566f;
+}
+
+.dispersed-card--prohibited {
+  border-left-color: var(--red);
+}
+
+.dispersed-card__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 6px 12px;
+}
+
+.dispersed-card__identity {
+  min-width: 0;
+  flex: 1 1 240px;
+}
+
+.dispersed-card__identity h3 {
+  margin: 0;
+  font-size: 17px;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+}
+
+.dispersed-card__identity p {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.dispersed-card__drive {
+  flex: 0 0 auto;
+  padding: 4px 8px;
+  border: 1px solid var(--line-strong);
+  color: var(--ink);
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.dispersed-card__status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-top: 12px;
+  gap: 6px 10px;
+}
+
+.fire-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 10px;
+  border: 1px solid var(--line-strong);
+  background: #f1f0ea;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+
+.fire-chip--allowed {
+  border-color: var(--pine);
+  background: var(--pine);
+  color: #fff;
+}
+
+.fire-chip--conditional {
+  border-color: #e2c48a;
+  background: var(--amber-soft);
+  color: var(--amber);
+}
+
+.fire-chip--ring {
+  border-color: #b3c4d2;
+  background: #eaf0f6;
+  color: #33566f;
+}
+
+.fire-chip--prohibited {
+  border-color: var(--red);
+  background: var(--red-soft);
+  color: var(--red);
+}
+
+.dispersed-card__verified {
+  flex: 1 1 220px;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.dispersed-card__detail {
+  margin: 10px 0 0;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.dispersed-card__detail--clamped {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+}
+
+.dispersed-card .text-action {
+  margin-top: 4px;
+}
+
+.dispersed-card__lift {
+  margin: 10px 0 0;
+  padding: 7px 10px;
+  border: 1px solid var(--line);
+  background: #fbfbf8;
+  font-size: 12px;
+}
+
+.dispersed-card__lift strong {
+  color: var(--pine);
+}
+
+.dispersed-sites {
+  margin: 12px 0 0;
+  padding: 0;
+  border-top: 1px solid var(--line);
+  list-style: none;
+}
+
+.dispersed-site {
+  padding: 10px 0 0;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 10px;
+}
+
+.dispersed-site:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.dispersed-site__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+}
+
+.dispersed-site__head strong {
+  font-size: 14px;
+}
+
+.dispersed-site__kind {
+  padding: 2px 6px;
+  border: 1px solid var(--line-strong);
+  background: #fbfbf8;
+  color: var(--muted);
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.dispersed-site__car {
+  padding: 2px 6px;
+  border: 1px solid #cbd8ce;
+  background: var(--pine-soft);
+  color: var(--pine);
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.dispersed-site p {
+  margin: 5px 0 0;
+  color: #4c4c47;
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.dispersed-card__reservable {
+  margin: 12px 0 0;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.dispersed-card__links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  gap: 8px 16px;
+}
+
+.dispersed-card__links a {
+  display: inline-flex;
+  min-height: 34px;
+  align-items: center;
+  color: var(--pine);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.dispersed-card__phone {
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+}
+
+@media (max-width: 720px) {
+  .radius-control {
+    display: grid;
+    width: 100%;
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .dispersed-card__drive {
+    flex: 0 0 auto;
+  }
+}
+
+@media (max-width: 430px) {
+  /* Five tabs now share a phone-width bar; keep every label on one line. */
+  .app-tabs {
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .app-tab {
+    flex: 1 0 auto;
+    min-width: 62px;
+    font-size: 11px;
+    gap: 3px;
+    white-space: nowrap;
+  }
+
+  .dispersed-card {
+    padding: 12px;
+  }
+
+  .dispersed-card__identity h3 {
+    font-size: 16px;
   }
 }

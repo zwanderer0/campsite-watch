@@ -46,6 +46,17 @@ def rank_opening(
     if campground_name:
         site_attributes = {**(site_attributes or {}), "_campground_name": campground_name}
 
+    # Longer stays win outright (owner can take Friday off, so a Thu-Sun
+    # three-nighter is as good as any classic weekend of the same length).
+    score += 12.0 * max(0, nights - 1)
+    if nights > 1:
+        reasons.append(f"{nights}-night stay (+{12 * (nights - 1)})")
+    if nights >= 3 and any(
+        (start + __import__("datetime").timedelta(days=i)).weekday() == 3
+        for i in range(nights)
+    ):
+        reasons.append("long weekend from Thursday")
+
     # Saturday night strongly preferred
     saturday_nights = [
         start + __import__("datetime").timedelta(days=i)
@@ -59,11 +70,19 @@ def rank_opening(
         score -= 15
         reasons.append("no Saturday night (-15)")
 
-    # Friday–Sunday preferred (2 nights Fri+Sat)
+    # Covering the weekend is what matters, not which day you arrive: a
+    # Thu-Sun stay includes Fri+Sat just as a Fri-Sun does.
+    stay_weekdays = {
+        (start + __import__("datetime").timedelta(days=i)).weekday()
+        for i in range(nights)
+    }
     if prefs.get("prefer_fri_sun", True):
-        if nights >= 2 and start.weekday() == 4:
+        if nights >= 2 and {4, 5} <= stay_weekdays:
             score += 25
-            reasons.append("Fri start multi-night (+25)")
+            reasons.append("covers Fri+Sat (+25)")
+        elif nights >= 2 and 5 in stay_weekdays:
+            score += 15
+            reasons.append("includes Sat night (+15)")
         elif nights == 1 and start.weekday() == 5:
             score += 10
             reasons.append("Sat only (+10)")

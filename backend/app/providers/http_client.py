@@ -23,6 +23,22 @@ async def _lock_for(provider_key: str) -> asyncio.Lock:
         return _provider_locks[provider_key]
 
 
+# Recreation.gov throttles by IP and returned HTTP 429 three times on
+# 2026-08-02 once the scan window grew to include Thursday and Sunday nights
+# (4 parks x 33 nights per cycle). A wider gap for that provider alone keeps
+# us under their limiter; every other provider keeps the global default.
+PROVIDER_GAP_OVERRIDES: dict[str, float] = {
+    "recreation_gov": 3.0,
+}
+
+
+def _provider_gap_seconds(provider_key: str, settings) -> float:
+    return max(
+        settings.min_provider_gap_seconds,
+        PROVIDER_GAP_OVERRIDES.get(provider_key, 0.0),
+    )
+
+
 async def polite_request(
     method: str,
     url: str,
@@ -37,7 +53,9 @@ async def polite_request(
     lock = await _lock_for(provider_key)
     async with lock:
         last = _last_call.get(provider_key, 0.0)
-        gap = settings.min_provider_gap_seconds - (time.monotonic() - last)
+        gap = _provider_gap_seconds(provider_key, settings) - (
+            time.monotonic() - last
+        )
         if gap > 0:
             await asyncio.sleep(gap)
         _last_call[provider_key] = time.monotonic()

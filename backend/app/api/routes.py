@@ -2,7 +2,10 @@
 from __future__ import annotations
 
 import logging
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
+
+from pydantic import BaseModel
+from urllib.parse import parse_qs, urlencode, urlparse, urlunparse
 from typing import Any, Optional
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Response
@@ -11,6 +14,7 @@ from sqlmodel import Session, col, select
 from backend.app.core.config import get_settings
 from backend.app.db.session import get_session
 from backend.app.models.schemas import (
+    AvailabilityStatus,
     Alert,
     AlertOut,
     AvailabilityEpisode,
@@ -65,6 +69,7 @@ from backend.app.services.native_recreation_browser import (
     native_san_mateo_browser,
 )
 from backend.app.services.polling_policy import disabled_reason, may_poll
+from backend.app.services.ranking import fingerprint
 from backend.app.services.scan_coordinator import run_coordinated_scan
 from backend.app.services.search_window import generate_weekend_windows
 from backend.app.services.verification_browser import (
@@ -1447,6 +1452,31 @@ BROWSE_SITE_LIMIT_PER_PARK = 40
 BROWSE_STAY_LIMIT_PER_SITE = 12
 
 
+def _next_available_night(session: Session, cg: Campground) -> Optional[dict]:
+    """Earliest night this park currently shows as available, matching or not.
+
+    Weekend-shaped matches drive alerts, but a park whose only free nights are
+    midweek should still say so instead of looking mysteriously empty.
+    """
+    from backend.app.models.schemas import Observation
+
+    row = session.exec(
+        select(Observation)
+        .where(Observation.provider == cg.provider)
+        .where(Observation.campground_external_id == cg.external_id)
+        .where(Observation.status == "available")
+        .where(Observation.night_date >= date.today())
+        .order_by(col(Observation.night_date).asc())
+    ).first()
+    if not row:
+        return None
+    return {
+        "night": row.night_date.isoformat(),
+        "weekday": row.night_date.strftime("%a"),
+        "campsite_name": row.campsite_name or row.campsite_id,
+    }
+
+
 @router.get("/inventory/by-park")
 def inventory_by_park(session: Session = Depends(get_session)) -> list[dict]:
     """Each park → bounded sites/stays with weekday labels + deep book links.
@@ -1615,7 +1645,11 @@ def inventory_by_park(session: Session = Depends(get_session)) -> list[dict]:
                 "rank_score": op.rank_score,
                 "price_total": op.price_total,
                 "alerted": op.alerted,
-                "booking_url": enriched.get("booking_url") or op.booking_url,
+                "booking_url": _booking_url_for_stay(
+                    str(enriched.get("booking_url") or op.booking_url),
+                    op.start_date,
+                    op.nights,
+                ),
                 "booking_note": enriched.get("booking_note"),
             }
         )
@@ -1671,6 +1705,7 @@ def inventory_by_park(session: Session = Depends(get_session)) -> list[dict]:
             block["owner_picks"] = campground_pick_summary(
                 cg.provider, cg.external_id
             )
+            block["next_available"] = _next_available_night(session, cg)
             out.append(block)
         else:
             out.append(
@@ -1698,6 +1733,7 @@ def inventory_by_park(session: Session = Depends(get_session)) -> list[dict]:
                     "owner_picks": campground_pick_summary(
                         cg.provider, cg.external_id
                     ),
+                    "next_available": _next_available_night(session, cg),
                 }
             )
 
@@ -2119,3 +2155,272 @@ async def verify_reserveamerica_official_alerts(
 
     ensure_seeded(session)
     return await verify_reserveamerica_alerts(session)
+
+
+def _booking_url_for_stay(url: str, start: date, nights: int) -> str:
+    """Point a provider link at THIS stay's dates, not whichever scan made it.
+
+    A stored booking_url carries the dates of the scan window that discovered
+    the site, which is often a different weekend. Rewriting the known date
+    parameters lands the owner on the exact scenario they tapped.
+    Recreation.gov campsite URLs take no date parameters, so they pass through.
+    """
+    if not url:
+        return url
+    parsed = urlparse(url)
+    params = parse_qs(parsed.query, keep_blank_values=True)
+    iso = start.isoformat()
+    changed = False
+    for key in ("arrivalDate", "availStartDate", "startDate"):
+        if key in params:
+            params[key] = [iso]
+            changed = True
+    if "lengthOfStay" in params:
+        params["lengthOfStay"] = [str(max(1, nights))]
+        changed = True
+    if "date" in params:  # ReserveCalifornia
+        params["date"] = [iso]
+        changed = True
+    if "night" in params:
+        params["night"] = [str(max(1, nights))]
+        changed = True
+    if not changed:
+        return url
+    return urlunparse(parsed._replace(query=urlencode(params, doseq=True)))
+
+
+@router.get("/best-sites")
+def best_sites(session: Session = Depends(get_session)) -> dict:
+    """Owner's hand-ranked sites, answering: which of the good ones are open?
+
+    Every ranked site appears whether or not it is currently bookable, so an
+    empty result still tells the owner where their favourites stand.
+    """
+    from backend.app.core.site_preferences import SITE_PREFERENCES
+    from backend.app.models.schemas import Observation
+
+    ensure_seeded(session)
+    campgrounds = {
+        (c.provider, c.external_id): c
+        for c in session.exec(
+            select(Campground).where(Campground.enabled == True)  # noqa: E712
+        ).all()
+    }
+    open_rows = session.exec(
+        select(Opening)
+        .where(Opening.is_available == True)  # noqa: E712
+        .where(Opening.live_verified == True)  # noqa: E712
+        .where(Opening.dismissed == False)  # noqa: E712
+    ).all()
+
+    parks: list[dict] = []
+    for (provider, external_id), prefs in SITE_PREFERENCES.items():
+        campground = campgrounds.get((provider, external_id))
+        if campground is None:
+            continue
+        park_openings = [
+            op
+            for op in open_rows
+            if op.provider == provider
+            and op.campground_external_id == external_id
+        ]
+        sites: list[dict] = []
+        for position, token in enumerate(prefs["order"], start=1):
+            matches = [
+                op
+                for op in park_openings
+                if site_preference(
+                    provider, external_id, op.campsite_name or "", op.campsite_id or ""
+                )["rank"]
+                == position
+            ]
+            stays = sorted(
+                (
+                    {
+                        "start_date": op.start_date.isoformat(),
+                        "end_date": op.end_date.isoformat(),
+                        "nights": op.nights,
+                        "booking_url": _booking_url_for_stay(
+                            op.booking_url, op.start_date, op.nights
+                        ),
+                        "rank_score": op.rank_score,
+                    }
+                    for op in matches
+                ),
+                key=lambda row: row["start_date"],
+            )
+            next_night = None
+            if not stays:
+                row = session.exec(
+                    select(Observation)
+                    .where(Observation.provider == provider)
+                    .where(Observation.campground_external_id == external_id)
+                    .where(Observation.status == "available")
+                    .where(Observation.night_date >= date.today())
+                    .order_by(col(Observation.night_date).asc())
+                ).first()
+                # Only report a next-free night for this exact site.
+                if row is not None and site_preference(
+                    provider, external_id, row.campsite_name or "", row.campsite_id or ""
+                )["rank"] == position:
+                    next_night = {
+                        "night": row.night_date.isoformat(),
+                        "weekday": row.night_date.strftime("%a"),
+                    }
+            sites.append(
+                {
+                    "rank": position,
+                    "site": token,
+                    "available": bool(stays),
+                    "stays": stays[:6],
+                    "next_available": next_night,
+                }
+            )
+        parks.append(
+            {
+                "provider": provider,
+                "campground_external_id": external_id,
+                "campground_name": campground.campground_name,
+                "park_name": campground.park_name,
+                "drive_minutes": campground.drive_minutes_from_94041,
+                "connection_state": campground.connection_state,
+                "summary": prefs["summary"],
+                "avoid": list(prefs["avoid"]),
+                "sites": sites,
+                "available_count": sum(1 for s in sites if s["available"]),
+            }
+        )
+
+    parks.sort(
+        key=lambda p: (
+            -p["available_count"],
+            p["drive_minutes"] if p["drive_minutes"] is not None else 999,
+            p["campground_name"],
+        )
+    )
+    return {
+        "parks": parks,
+        "total_ranked_sites": sum(len(p["sites"]) for p in parks),
+        "available_ranked_sites": sum(p["available_count"] for p in parks),
+    }
+
+
+class OpeningRecheck(BaseModel):
+    provider: str
+    campground_external_id: str
+    campsite_id: str = ""
+    campsite_name: str = ""
+    start_date: date
+    end_date: date
+
+
+@router.post("/openings/recheck")
+async def recheck_opening(
+    body: OpeningRecheck,
+    session: Session = Depends(get_session),
+) -> dict:
+    """Re-scan one site's exact nights right now, before the owner books.
+
+    Cancellation inventory turns over fast, so a row that was true at the last
+    cycle can be gone. This performs a narrowly scoped live scan and reports
+    what the provider says at this moment.
+    """
+    campground = session.exec(
+        select(Campground)
+        .where(Campground.provider == body.provider)
+        .where(Campground.external_id == body.campground_external_id)
+    ).first()
+    if campground is None:
+        raise HTTPException(404, "campground not found")
+    if not may_poll(campground):
+        return {
+            "checked": False,
+            "reason": disabled_reason(body.provider)
+            or "live polling is not permitted for this provider",
+        }
+
+    nights: list[date] = []
+    cursor = body.start_date
+    while cursor < body.end_date:
+        nights.append(cursor)
+        cursor += timedelta(days=1)
+    if not nights:
+        raise HTTPException(400, "end_date must be after start_date")
+
+    # Ask the provider directly instead of going through the scan
+    # coordinator: routine scans hold the global admission lock for many
+    # minutes, and an owner standing at the booking page cannot wait for it.
+    # This is a handful of requests for one site, still rate-limited by the
+    # per-provider politeness gap.
+    from backend.app.providers.registry import get_provider
+
+    try:
+        result = await get_provider(body.provider).scan(campground, nights)
+    except Exception as exc:  # noqa: BLE001
+        return {
+            "checked": False,
+            "reason": f"provider check failed: {type(exc).__name__}",
+        }
+    if not result.ok:
+        return {
+            "checked": False,
+            "reason": (result.error or "provider did not answer")[:200],
+        }
+
+    wanted_site = (body.campsite_id or "").strip().casefold()
+    wanted_name = (body.campsite_name or "").strip().casefold()
+    nights_open = {
+        sn.night_date
+        for sn in (result.site_nights or [])
+        if sn.status == AvailabilityStatus.AVAILABLE.value
+        and (
+            (wanted_site and (sn.campsite_id or "").strip().casefold() == wanted_site)
+            or (
+                wanted_name
+                and (sn.campsite_name or "").strip().casefold() == wanted_name
+            )
+        )
+    }
+    still_available = all(night in nights_open for night in nights)
+    return {
+        "checked": True,
+        "still_available": still_available,
+        "nights_confirmed": len(nights_open & set(nights)),
+        "nights_requested": len(nights),
+        "checked_at": datetime.utcnow().isoformat() + "Z",
+        "detail": (
+            "Confirmed open at the provider just now."
+            if still_available
+            else "The provider no longer shows this site open for every night."
+        ),
+    }
+
+
+@router.get("/dispersed")
+def dispersed(max_drive_hours: float = 4.5) -> dict:
+    """First-come and dispersed camping areas, ranked by campfire freedom.
+
+    These places take no reservations, so there is nothing to monitor for
+    cancellations; what matters is the current fire order. Statuses carry a
+    verification date and the district phone because an agency order can
+    change without notice and a summary page can contradict its own signed
+    order.
+    """
+    from backend.app.core.dispersed_areas import VERIFIED_ON, dispersed_areas
+
+    areas = dispersed_areas(max_drive_hours)
+    return {
+        "areas": areas,
+        "verified_on": VERIFIED_ON,
+        "fire_allowed_count": sum(
+            1
+            for a in areas
+            if a["fire_status"] in ("wood_fire_allowed_dispersed", "conditional")
+        ),
+        "disclaimer": (
+            "Planning aid only. A campfire permit never overrides a local "
+            "order, and an existing fire ring does not prove a fire is legal "
+            "today. Confirm your exact coordinates with the ranger district "
+            "before lighting anything."
+        ),
+    }

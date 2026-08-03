@@ -1,6 +1,10 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   ageSeconds,
+  bestParkOpenLabel,
+  bestSiteNextFreeLabel,
+  bestSitesStatusLine,
+  bestStayLabel,
   buildDateRail,
   compactPickOrder,
   deriveFallbackCommandCenter,
@@ -14,8 +18,10 @@ import {
   SITE_PREVIEW_LIMIT,
   presentCampgroundMonitoring,
   presentOpeningFreshness,
+  presentRecheckResult,
   presentVerificationFinish,
   presentVerificationFinishError,
+  recheckTarget,
   resolveVerificationToken,
   stayEventLabel,
   stayMetaLine,
@@ -531,7 +537,7 @@ describe("per-campground grouping on a phone", () => {
     expect(parkInventorySummary({ sites: [site("1", 1)], site_count: 1 }).label).toBe(
       "1 site · 1 stay"
     );
-    expect(parkInventorySummary({ sites: [], site_count: 0 }).label).toBe("No matching sites");
+    expect(parkInventorySummary({ sites: [], site_count: 0 }).label).toBe("No availability");
   });
 
   it("labels a site's stay count without a bare number", () => {
@@ -595,5 +601,149 @@ describe("ReserveAmerica alert verification", () => {
       "/api/official-alerts/reserve-america/verify",
       expect.objectContaining({ method: "POST" })
     );
+  });
+});
+
+describe("best sites summary wording", () => {
+  it("answers how many favourites are bookable in one line", () => {
+    expect(bestSitesStatusLine(7, 120)).toBe("7 of 120 favourite sites open right now");
+    expect(bestSitesStatusLine(0, 120)).toBe(
+      "None of your 120 favourite sites are open right now"
+    );
+    expect(bestSitesStatusLine(0, 0)).toBe("No sites have been ranked yet");
+  });
+
+  it("counts a single park's open favourites without a bare number", () => {
+    expect(bestParkOpenLabel(2, 5)).toBe("2 of 5 favourites open");
+    expect(bestParkOpenLabel(0, 1)).toBe("0 of 1 favourite open");
+    expect(bestParkOpenLabel(0, 0)).toBe("No ranked sites");
+  });
+
+  it("says when a closed favourite frees up, or admits it never does", () => {
+    expect(bestSiteNextFreeLabel({ night: "2026-08-23", weekday: "Sun" })).toBe(
+      "next free Sun 08-23"
+    );
+    expect(bestSiteNextFreeLabel(null)).toBe("no availability");
+  });
+
+  it("reads a stay as weekday-anchored dates, not raw ISO strings", () => {
+    expect(
+      bestStayLabel({ start_date: "2026-08-07", end_date: "2026-08-09", nights: 2 })
+    ).toBe("Fri Aug 7 → Sun Aug 9 · 2 nights");
+    expect(
+      bestStayLabel({ start_date: "2026-08-07", end_date: "2026-08-08", nights: 1 })
+    ).toBe("Fri Aug 7 → Sat Aug 8 · 1 night");
+    expect(
+      bestStayLabel({ start_date: "not-a-date", end_date: "2026-08-09", nights: 2 })
+    ).toBe("not-a-date → 2026-08-09 · 2 nights");
+  });
+});
+
+describe("live re-check before booking", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("confirms an open stay and keeps its Book link live", () => {
+    const presentation = presentRecheckResult({
+      checked: true,
+      still_available: true,
+      checked_at: "2026-08-02T21:30:00Z",
+      booking_url: "https://example.test/fresh",
+      detail: "Still available at the provider just now.",
+    });
+
+    expect(presentation.tone).toBe("confirmed");
+    expect(presentation.message).toBe("Confirmed open just now");
+    expect(presentation.stale).toBe(false);
+    expect(presentation.bookingUrl).toBe("https://example.test/fresh");
+  });
+
+  it("marks a taken stay stale so the owner cannot tap a dead booking", () => {
+    const presentation = presentRecheckResult({
+      checked: true,
+      still_available: false,
+      detail: "The provider no longer shows this site open for these dates.",
+    });
+
+    expect(presentation.tone).toBe("gone");
+    expect(presentation.message).toBe("Gone — no longer available");
+    expect(presentation.stale).toBe(true);
+  });
+
+  it("never claims a site is gone when the scan could not run", () => {
+    const presentation = presentRecheckResult({
+      checked: false,
+      reason: "a scan is already running; try again shortly",
+    });
+
+    expect(presentation.tone).toBe("unknown");
+    expect(presentation.message).toMatch(/already running/i);
+    expect(presentation.stale).toBe(false);
+    expect(presentation.message).not.toMatch(/gone/i);
+  });
+
+  it("builds a re-check body from the provider's own site id", () => {
+    expect(
+      recheckTarget(
+        "recreation_gov",
+        "10067346",
+        { campsite_id: "10067349", campsite_name: "Site 3" },
+        { start_date: "2026-08-07", end_date: "2026-08-09" }
+      )
+    ).toEqual({
+      provider: "recreation_gov",
+      campground_external_id: "10067346",
+      campsite_id: "10067349",
+      campsite_name: "Site 3",
+      start_date: "2026-08-07",
+      end_date: "2026-08-09",
+    });
+  });
+
+  it("refuses to build a request when the provider's site id is unknown", () => {
+    const stay = { start_date: "2026-08-07", end_date: "2026-08-09" };
+    expect(recheckTarget("recreation_gov", "10067346", null, stay)).toBeNull();
+    expect(
+      recheckTarget("recreation_gov", "10067346", { campsite_id: "", campsite_name: "" }, stay)
+    ).toBeNull();
+    expect(
+      recheckTarget("recreation_gov", "", { campsite_id: "10067349", campsite_name: "Site 3" }, stay)
+    ).toBeNull();
+  });
+
+  it("posts the re-check to the scoped-scan endpoint as JSON", async () => {
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ checked: true, still_available: true }),
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    await api.recheckOpening({
+      provider: "recreation_gov",
+      campground_external_id: "10067346",
+      campsite_id: "10067349",
+      campsite_name: "Site 3",
+      start_date: "2026-08-07",
+      end_date: "2026-08-09",
+    });
+
+    const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+    expect(url).toBe("/api/openings/recheck");
+    expect(init.method).toBe("POST");
+    expect(JSON.parse(String(init.body))).toMatchObject({ campsite_id: "10067349" });
+  });
+});
+
+describe("earliest availability fallback", () => {
+  it("tells the owner when a park is next free even with no weekend match", () => {
+    expect(
+      parkInventorySummary({
+        sites: [],
+        next_available: { night: "2026-08-23", weekday: "Sun" },
+      }).label
+    ).toBe("No weekend match · next free Sun 08-23");
+  });
+
+  it("says no availability when the park has nothing at all", () => {
+    expect(parkInventorySummary({ sites: [] }).label).toBe("No availability");
   });
 });

@@ -27,3 +27,5 @@ __pycache__/
 .ruff_cache/
 .DS_Store
 ._*
+RESEARCH_BEST_SITES.json
+RESEARCH_DISPERSED_CA.json

@@ -195,7 +195,9 @@ def create_app() -> FastAPI:
             ]
             target = request.url.path
             if clean:
-                target += "?" + urlencode(clean)
+                # safe="/" keeps values like path=vnc/websockify intact:
+                # percent-encoding that slash breaks noVNC's connection URL.
+                target += "?" + urlencode(clean, safe="/")
             response = RedirectResponse(target, status_code=303)
             response.set_cookie(
                 dashboard_auth.COOKIE_NAME,
@@ -274,6 +276,10 @@ def create_app() -> FastAPI:
     vnc_host = "127.0.0.1"
     vnc_port = int(os.environ.get("VNC_TCP_PORT", "5900"))
 
+    # noVNC defaults to a root-level "websockify" path when the page URL
+    # carries no ?path= parameter, so serve both spellings. Otherwise a link
+    # missing that parameter fails with a bare "failed to connect".
+    @app.websocket("/websockify")
     @app.websocket("/vnc/websockify")
     async def vnc_bridge(websocket: WebSocket) -> None:
         from backend.app.services import dashboard_auth as _auth

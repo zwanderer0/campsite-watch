@@ -196,6 +196,12 @@ export type ReleaseCandidate = {
   detail?: string | null;
 };
 
+export type NextAvailable = {
+  night: string;
+  weekday: string;
+  campsite_name?: string | null;
+};
+
 export type CommandHumanAction = {
   id: string | number;
   /** Live view of the watcher machine's browser (same dashboard login). */
@@ -389,6 +395,115 @@ export type ParkInventory = {
   }>;
 };
 
+export type BestSiteStay = {
+  start_date: string;
+  end_date: string;
+  nights: number;
+  booking_url: string;
+  rank_score: number;
+};
+
+export type BestSite = {
+  /** 1 = the owner's first choice in this campground. */
+  rank: number;
+  /** Site token as the owner writes it, e.g. "19". */
+  site: string;
+  available: boolean;
+  stays: BestSiteStay[];
+  /** Only present when the site is not currently bookable. */
+  next_available: NextAvailable | null;
+};
+
+export type BestSitePark = {
+  provider: string;
+  campground_external_id: string;
+  campground_name: string;
+  park_name: string;
+  drive_minutes: number | null;
+  connection_state?: string;
+  /** The owner's own note about which sites are worth taking. */
+  summary: string;
+  avoid: string[];
+  available_count: number;
+  sites: BestSite[];
+};
+
+export type BestSites = {
+  /** Pre-sorted: most available ranked sites first, then by drive time. */
+  parks: BestSitePark[];
+  total_ranked_sites: number;
+  available_ranked_sites: number;
+};
+
+/** Campfire order vocabulary, least restricted first. */
+export type DispersedFireStatus =
+  | "wood_fire_allowed_dispersed"
+  | "conditional"
+  | "ring_only_developed_sites"
+  | "all_fires_prohibited"
+  | "unknown";
+
+export type DispersedSite = {
+  name: string;
+  /** "developed_ring_campground" | "primitive_campground" | "dispersed_clearing". */
+  kind: string;
+  why: string;
+  /** True when you can park beside the tent rather than carrying gear in. */
+  car_ok: boolean;
+};
+
+export type DispersedArea = {
+  key: string;
+  display_name: string;
+  agency: string;
+  drive_hours: number;
+  latitude: number;
+  longitude: number;
+  fire_status: DispersedFireStatus;
+  fire_status_label: string;
+  fire_status_detail: string;
+  /** When the agency usually eases the order; "" or "N/A …" when not applicable. */
+  expected_lift?: string;
+  fire_order_url: string;
+  /** The signed order itself, which governs when it contradicts the summary page. */
+  signed_order_url?: string;
+  district_phone: string;
+  verified_on: string;
+  top_sites: DispersedSite[];
+  /** Nearby campgrounds that do take bookings; nothing in this area does. */
+  reservable_facilities: string[];
+};
+
+export type Dispersed = {
+  /** Pre-sorted: fire-permitted areas first, then by drive time. */
+  areas: DispersedArea[];
+  verified_on: string;
+  fire_allowed_count: number;
+  disclaimer: string;
+};
+
+export type OpeningRecheckBody = {
+  provider: string;
+  campground_external_id: string;
+  /** The provider's own site id — not the owner's shorthand token. */
+  campsite_id: string;
+  campsite_name: string;
+  /** "YYYY-MM-DD". */
+  start_date: string;
+  end_date: string;
+};
+
+export type OpeningRecheck = {
+  /** False when the scan could not run at all; `reason` says why. */
+  checked: boolean;
+  still_available?: boolean;
+  scan_status?: string;
+  checked_at?: string;
+  booking_url?: string;
+  detail?: string;
+  reason?: string;
+};
+
 export const api = {
   health: () => req<Health>("/health"),
   commandCenter: () => req<CommandCenter>("/command-center"),
@@ -411,6 +526,16 @@ export const api = {
       counts: { ranked: number; soonest: number };
     }>("/recommendations?limit=40"),
   inventoryByPark: () => req<ParkInventory[]>("/inventory/by-park"),
+  bestSites: () => req<BestSites>("/best-sites"),
+  /** First-come and dispersed areas, ranked by how free their campfire order is. */
+  dispersed: (maxDriveHours = 4.5) =>
+    req<Dispersed>(`/dispersed?max_drive_hours=${maxDriveHours}`),
+  /** Live re-scan of one site's exact nights. Can take 10-60 seconds. */
+  recheckOpening: (body: OpeningRecheckBody) =>
+    req<OpeningRecheck>("/openings/recheck", {
+      method: "POST",
+      body: JSON.stringify(body),
+    }),
   actionNeeded: () => req<{ items: ActionNeeded[] }>("/action-needed"),
   alerts: () => req<AlertRow[]>("/alerts"),
   scan: (provider?: string) =>
